@@ -1,8 +1,11 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 
 --- @class Tooltip : GameTooltip
 local Tooltip = Addon:GetModule("Tooltip")
+
+local GameTooltip = B.Frames.GameTooltip
 
 local cache = {}
 

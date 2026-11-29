@@ -62,7 +62,6 @@ local GetCoinTextureString = (
 )
 
 -- Tooltip.
-local GameTooltip = GameTooltip or throw("GameTooltip")
 local GetItemInfoFromHyperlink = GetItemInfoFromHyperlink or throw("GetItemInfoFromHyperlink")
 
 -- Utils.
@@ -202,6 +201,9 @@ B.FontObjects = {
 
 --- The game's own frames.
 B.Frames = {
+  --- The game tooltip.
+  GameTooltip = GameTooltip or throw("GameTooltip"),
+
   --- The merchant frame.
   Merchant = MerchantFrame or throw("MerchantFrame"),
 
@@ -500,7 +502,7 @@ B.Tooltip = {}
 --- no item.
 --- @return number? itemId
 function B.Tooltip:GetItemId()
-  local name, link = GameTooltip:GetItem()
+  local name, link = B.Frames.GameTooltip:GetItem()
   if name and link then return (GetItemInfoFromHyperlink(link)) end
 end
 

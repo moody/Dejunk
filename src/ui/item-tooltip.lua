@@ -1,5 +1,6 @@
 local ADDON_NAME = ... ---@type string
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local BagItemsCache = Addon:GetModule("BagItemsCache")
 local Colors = Addon:GetModule("Colors")
 local Items = Addon:GetModule("Items")
@@ -53,7 +54,7 @@ end
 -- Bag Item Tooltip
 -- ============================================================================
 
-hooksecurefunc(GameTooltip, "SetBagItem", function(self, bag, slot)
+hooksecurefunc(B.Frames.GameTooltip, "SetBagItem", function(self, bag, slot)
   if not StateManager:GetGlobalState().itemTooltips or Items:IsBagSlotEmpty(bag, slot) then return end
 
   local item = BagItemsCache:GetItem(bag, slot)
