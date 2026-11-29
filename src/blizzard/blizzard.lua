@@ -116,6 +116,7 @@ local GetNormalizedRealmName = GetNormalizedRealmName or throw("GetNormalizedRea
 local GetTime = GetTime or throw("GetTime")
 local GetUnitName = GetUnitName or throw("GetUnitName")
 local InCombatLockdown = InCombatLockdown or throw("InCombatLockdown")
+local SlashCmdList = SlashCmdList or throw("SlashCmdList")
 local UnitName = UnitName or throw("UnitName")
 
 -- =============================================================================
@@ -1123,6 +1124,15 @@ end
 --- @return number
 function B.Utils:GetTime()
   return GetTime()
+end
+
+--- Registers a slash command.
+--- @param name string Key the handler is registered under.
+--- @param commands string[] What the player types, such as `/dejunk`. Each one runs the handler.
+--- @param handler fun(message: string) Called with the text after the command.
+function B.Utils:RegisterSlashCommand(name, commands, handler)
+  for i, command in ipairs(commands) do _G["SLASH_" .. name .. i] = command end
+  SlashCmdList[name] = handler
 end
 
 --- Returns `true` while the game blocks protected actions, such as changing

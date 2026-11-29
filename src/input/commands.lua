@@ -1,4 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local Destroyer = Addon:GetModule("Destroyer")
 local E = Addon:GetModule("Events")
@@ -19,19 +20,18 @@ local Commands = Addon:GetModule("Commands")
 
 -- Register the `/dejunk` slash command on login.
 EventManager:Once(E.Wow.PlayerLogin, function()
-  SLASH_DEJUNK1 = "/dejunk"
-  SlashCmdList.DEJUNK = function(msg)
-    msg = strlower(msg or "")
+  B.Utils:RegisterSlashCommand("DEJUNK", { "/dejunk" }, function(message)
+    message = string.lower(message or "")
 
     -- Split message into args.
     local args = {}
-    for arg in msg:gmatch("%S+") do args[#args + 1] = strlower(arg) end
+    for arg in message:gmatch("%S+") do args[#args + 1] = string.lower(arg) end
 
     -- First arg is command name.
     local key = table.remove(args, 1) or "options"
     key = type(Commands[key]) == "function" and key or "help"
-    Commands[key](SafeUnpack(args))
-  end
+    Commands[key](unpack(args))
+  end)
 end)
 
 -- ============================================================================
