@@ -1,5 +1,6 @@
 local Addon = select(2, ...) ---@type Addon
 local B = Addon:GetModule("Blizzard")
+local ItemQualities = Addon:GetModule("ItemQualities")
 
 --- @class Items
 local Items = Addon:GetModule("Items")
@@ -79,12 +80,7 @@ end
 --- @param item BagItem
 --- @return boolean
 function Items:IsItemJunkable(item)
-  return item.quality == Enum.ItemQuality.Poor or
-      item.quality == (Enum.ItemQuality.Common or Enum.ItemQuality.Standard) or
-      item.quality == (Enum.ItemQuality.Uncommon or Enum.ItemQuality.Good) or
-      item.quality == Enum.ItemQuality.Rare or
-      item.quality == Enum.ItemQuality.Epic or
-      item.quality == Enum.ItemQuality.Heirloom
+  return ItemQualities:IsJunkable(item.quality)
 end
 
 --- Returns `true` if the given `item` can be sold.

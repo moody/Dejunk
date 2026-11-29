@@ -7,8 +7,8 @@ local Mocks = require("test/mocks")
 -- Setup
 -- ============================================================================
 
---- The WoW item quality values that the filters compare against.
-local Enum = { ItemQuality = { Poor = 0, Common = 1, Uncommon = 2, Rare = 3, Epic = 4 } }
+--- The item quality values that the filters compare against.
+local Qualities = { Poor = 0, Common = 1, Uncommon = 2, Rare = 3, Epic = 4 }
 
 --- Returns `ItemFilters` and `Locale` from a new context, with the mock modules set. The colors return their
 --- text unchanged, and coin text is the copper amount followed by `c`.
@@ -17,8 +17,10 @@ local Enum = { ItemQuality = { Poor = 0, Common = 1, Uncommon = 2, Rare = 3, Epi
 --- @return Locale L
 local function setupContext(modules)
   local Context = Harness:NewContext()
-  Context:SetGlobal("Enum", Enum)
-  Context:SetModule("Blizzard", { Money = { GetCoinText = function(_, copper) return copper .. "c" end } })
+  Context:SetModule("Blizzard", {
+    Money = { GetCoinText = function(_, copper) return copper .. "c" end },
+    Qualities = Qualities
+  })
 
   for name, module in pairs(modules or {}) do Context:SetModule(name, module) end
 
@@ -29,6 +31,7 @@ local function setupContext(modules)
   Colors.ByQuality = {}
 
   Context:Load("src/locales/_enUS.lua")
+  Context:Load("src/items/item-qualities.lua")
   Context:Load("src/junk-filter/item-filters.lua")
 
   return Context:GetModule("ItemFilters"), Context:GetModule("Locale")
@@ -76,7 +79,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, value = 50, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeAboveItemLevel({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeAboveItemLevel({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.NOT_JUNK)
   assert(reason == "Profile Options > Exclude Above Item Level (50)")
@@ -92,7 +95,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = false, value = 50, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeAboveItemLevel({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeAboveItemLevel({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -108,7 +111,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, value = 50, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeAboveItemLevel({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeAboveItemLevel({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -124,7 +127,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, value = 50, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeAboveItemLevel({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeAboveItemLevel({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -141,7 +144,7 @@ do
   local qualities = { poor = true, common = true, uncommon = true, rare = true, epic = false }
   local state = { enabled = true, value = 50, scope = "BOTH", qualities = qualities }
 
-  local result, reason = ItemFilters:ExcludeAboveItemLevel({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeAboveItemLevel({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -157,7 +160,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, value = 50, scope = "SELL", qualities = getQualities() }
 
-  local result = ItemFilters:ExcludeAboveItemLevel({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result = ItemFilters:ExcludeAboveItemLevel({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.NOT_JUNK)
 end
@@ -172,7 +175,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, value = 50, scope = "SELL", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeAboveItemLevel({ quality = Enum.ItemQuality.Epic }, state, "DESTROY")
+  local result, reason = ItemFilters:ExcludeAboveItemLevel({ quality = Qualities.Epic }, state, "DESTROY")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -188,8 +191,8 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, value = 50, scope = "BOTH", qualities = getQualities() }
 
-  local sell = ItemFilters:ExcludeAboveItemLevel({ quality = Enum.ItemQuality.Epic }, state, "SELL")
-  local destroy = ItemFilters:ExcludeAboveItemLevel({ quality = Enum.ItemQuality.Epic }, state, "DESTROY")
+  local sell = ItemFilters:ExcludeAboveItemLevel({ quality = Qualities.Epic }, state, "SELL")
+  local destroy = ItemFilters:ExcludeAboveItemLevel({ quality = Qualities.Epic }, state, "DESTROY")
 
   assert(sell == ItemFilters.NOT_JUNK)
   assert(destroy == ItemFilters.NOT_JUNK)
@@ -413,7 +416,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeUnboundEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeUnboundEquipment({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.NOT_JUNK)
   assert(reason == "Profile Options > Exclude Unbound Equipment")
@@ -429,7 +432,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = false, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeUnboundEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeUnboundEquipment({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -445,7 +448,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeUnboundEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeUnboundEquipment({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -461,7 +464,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeUnboundEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeUnboundEquipment({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -479,7 +482,7 @@ do
   qualities.epic = false
   local state = { enabled = true, scope = "BOTH", qualities = qualities }
 
-  local result, reason = ItemFilters:ExcludeUnboundEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeUnboundEquipment({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -495,7 +498,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, scope = "SELL", qualities = getQualities() }
 
-  local result = ItemFilters:ExcludeUnboundEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result = ItemFilters:ExcludeUnboundEquipment({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.NOT_JUNK)
 end
@@ -510,7 +513,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, scope = "SELL", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeUnboundEquipment({ quality = Enum.ItemQuality.Epic }, state, "DESTROY")
+  local result, reason = ItemFilters:ExcludeUnboundEquipment({ quality = Qualities.Epic }, state, "DESTROY")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -526,8 +529,8 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities() }
 
-  local sell = ItemFilters:ExcludeUnboundEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
-  local destroy = ItemFilters:ExcludeUnboundEquipment({ quality = Enum.ItemQuality.Epic }, state, "DESTROY")
+  local sell = ItemFilters:ExcludeUnboundEquipment({ quality = Qualities.Epic }, state, "SELL")
+  local destroy = ItemFilters:ExcludeUnboundEquipment({ quality = Qualities.Epic }, state, "DESTROY")
 
   assert(sell == ItemFilters.NOT_JUNK)
   assert(destroy == ItemFilters.NOT_JUNK)
@@ -546,7 +549,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeWarbandEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeWarbandEquipment({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.NOT_JUNK)
   assert(reason == "Profile Options > Exclude Warband Equipment")
@@ -561,7 +564,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = false, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeWarbandEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeWarbandEquipment({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -576,7 +579,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeWarbandEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeWarbandEquipment({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -593,7 +596,7 @@ do
   qualities.epic = false
   local state = { enabled = true, scope = "BOTH", qualities = qualities }
 
-  local result, reason = ItemFilters:ExcludeWarbandEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeWarbandEquipment({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -608,7 +611,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, scope = "SELL", qualities = getQualities() }
 
-  local result = ItemFilters:ExcludeWarbandEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result = ItemFilters:ExcludeWarbandEquipment({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.NOT_JUNK)
 end
@@ -622,7 +625,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, scope = "SELL", qualities = getQualities() }
 
-  local result, reason = ItemFilters:ExcludeWarbandEquipment({ quality = Enum.ItemQuality.Epic }, state, "DESTROY")
+  local result, reason = ItemFilters:ExcludeWarbandEquipment({ quality = Qualities.Epic }, state, "DESTROY")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -637,8 +640,8 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities() }
 
-  local sell = ItemFilters:ExcludeWarbandEquipment({ quality = Enum.ItemQuality.Epic }, state, "SELL")
-  local destroy = ItemFilters:ExcludeWarbandEquipment({ quality = Enum.ItemQuality.Epic }, state, "DESTROY")
+  local sell = ItemFilters:ExcludeWarbandEquipment({ quality = Qualities.Epic }, state, "SELL")
+  local destroy = ItemFilters:ExcludeWarbandEquipment({ quality = Qualities.Epic }, state, "DESTROY")
 
   assert(sell == ItemFilters.NOT_JUNK)
   assert(destroy == ItemFilters.NOT_JUNK)
@@ -661,7 +664,7 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local result, reason = ItemFilters:ExcludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.NOT_JUNK)
   assert(reason == "Profile Options > Exclude By Equipment Type (Plate)")
@@ -680,7 +683,7 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = false, scope = "BOTH", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local result, reason = ItemFilters:ExcludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -699,7 +702,7 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local result, reason = ItemFilters:ExcludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -718,7 +721,7 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local result, reason = ItemFilters:ExcludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -739,7 +742,7 @@ do
   qualities.epic = false
   local state = { enabled = true, scope = "BOTH", qualities = qualities, armor = {}, weapons = {} }
 
-  local result, reason = ItemFilters:ExcludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:ExcludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -758,7 +761,7 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = true, scope = "SELL", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local result = ItemFilters:ExcludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result = ItemFilters:ExcludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.NOT_JUNK)
 end
@@ -776,7 +779,7 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = true, scope = "SELL", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local result, reason = ItemFilters:ExcludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "DESTROY")
+  local result, reason = ItemFilters:ExcludeByEquipmentType({ quality = Qualities.Epic }, state, "DESTROY")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -795,8 +798,8 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local sell = ItemFilters:ExcludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
-  local destroy = ItemFilters:ExcludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "DESTROY")
+  local sell = ItemFilters:ExcludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
+  local destroy = ItemFilters:ExcludeByEquipmentType({ quality = Qualities.Epic }, state, "DESTROY")
 
   assert(sell == ItemFilters.NOT_JUNK)
   assert(destroy == ItemFilters.NOT_JUNK)
@@ -888,7 +891,7 @@ do
   local ItemFilters = setupContext()
   local state = { enabled = true, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:IncludeByQuality({ quality = Enum.ItemQuality.Poor }, state, "SELL")
+  local result, reason = ItemFilters:IncludeByQuality({ quality = Qualities.Poor }, state, "SELL")
 
   assert(result == ItemFilters.JUNK)
   assert(reason == "Profile Options > Include By Quality")
@@ -898,11 +901,11 @@ end
 do
   local ItemFilters = setupContext()
   local itemQualities = {
-    poor = Enum.ItemQuality.Poor,
-    common = Enum.ItemQuality.Common,
-    uncommon = Enum.ItemQuality.Uncommon,
-    rare = Enum.ItemQuality.Rare,
-    epic = Enum.ItemQuality.Epic
+    poor = Qualities.Poor,
+    common = Qualities.Common,
+    uncommon = Qualities.Uncommon,
+    rare = Qualities.Rare,
+    epic = Qualities.Epic
   }
 
   for selectedKey in pairs(itemQualities) do
@@ -922,7 +925,7 @@ do
   local ItemFilters = setupContext()
   local state = { enabled = false, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:IncludeByQuality({ quality = Enum.ItemQuality.Poor }, state, "SELL")
+  local result, reason = ItemFilters:IncludeByQuality({ quality = Qualities.Poor }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -935,7 +938,7 @@ do
   qualities.poor = false
   local state = { enabled = true, scope = "BOTH", qualities = qualities }
 
-  local result, reason = ItemFilters:IncludeByQuality({ quality = Enum.ItemQuality.Poor }, state, "SELL")
+  local result, reason = ItemFilters:IncludeByQuality({ quality = Qualities.Poor }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -946,7 +949,7 @@ do
   local ItemFilters = setupContext()
   local state = { enabled = true, scope = "SELL", qualities = getQualities() }
 
-  local result = ItemFilters:IncludeByQuality({ quality = Enum.ItemQuality.Poor }, state, "SELL")
+  local result = ItemFilters:IncludeByQuality({ quality = Qualities.Poor }, state, "SELL")
 
   assert(result == ItemFilters.JUNK)
 end
@@ -956,7 +959,7 @@ do
   local ItemFilters = setupContext()
   local state = { enabled = true, scope = "SELL", qualities = getQualities() }
 
-  local result, reason = ItemFilters:IncludeByQuality({ quality = Enum.ItemQuality.Poor }, state, "DESTROY")
+  local result, reason = ItemFilters:IncludeByQuality({ quality = Qualities.Poor }, state, "DESTROY")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -967,8 +970,8 @@ do
   local ItemFilters = setupContext()
   local state = { enabled = true, scope = "BOTH", qualities = getQualities() }
 
-  local sell = ItemFilters:IncludeByQuality({ quality = Enum.ItemQuality.Poor }, state, "SELL")
-  local destroy = ItemFilters:IncludeByQuality({ quality = Enum.ItemQuality.Poor }, state, "DESTROY")
+  local sell = ItemFilters:IncludeByQuality({ quality = Qualities.Poor }, state, "SELL")
+  local destroy = ItemFilters:IncludeByQuality({ quality = Qualities.Poor }, state, "DESTROY")
 
   assert(sell == ItemFilters.JUNK)
   assert(destroy == ItemFilters.JUNK)
@@ -988,7 +991,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, value = 50, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:IncludeBelowItemLevel({ quality = Enum.ItemQuality.Poor }, state, "SELL")
+  local result, reason = ItemFilters:IncludeBelowItemLevel({ quality = Qualities.Poor }, state, "SELL")
 
   assert(result == ItemFilters.JUNK)
   assert(reason == "Profile Options > Include Below Item Level (50)")
@@ -1004,7 +1007,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = false, value = 50, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:IncludeBelowItemLevel({ quality = Enum.ItemQuality.Poor }, state, "SELL")
+  local result, reason = ItemFilters:IncludeBelowItemLevel({ quality = Qualities.Poor }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -1020,7 +1023,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, value = 50, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:IncludeBelowItemLevel({ quality = Enum.ItemQuality.Poor }, state, "SELL")
+  local result, reason = ItemFilters:IncludeBelowItemLevel({ quality = Qualities.Poor }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -1036,7 +1039,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, value = 50, scope = "BOTH", qualities = getQualities() }
 
-  local result, reason = ItemFilters:IncludeBelowItemLevel({ quality = Enum.ItemQuality.Poor }, state, "SELL")
+  local result, reason = ItemFilters:IncludeBelowItemLevel({ quality = Qualities.Poor }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -1054,7 +1057,7 @@ do
   qualities.poor = false
   local state = { enabled = true, value = 50, scope = "BOTH", qualities = qualities }
 
-  local result, reason = ItemFilters:IncludeBelowItemLevel({ quality = Enum.ItemQuality.Poor }, state, "SELL")
+  local result, reason = ItemFilters:IncludeBelowItemLevel({ quality = Qualities.Poor }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -1070,7 +1073,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, value = 50, scope = "SELL", qualities = getQualities() }
 
-  local result = ItemFilters:IncludeBelowItemLevel({ quality = Enum.ItemQuality.Poor }, state, "SELL")
+  local result = ItemFilters:IncludeBelowItemLevel({ quality = Qualities.Poor }, state, "SELL")
 
   assert(result == ItemFilters.JUNK)
 end
@@ -1085,7 +1088,7 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, value = 50, scope = "SELL", qualities = getQualities() }
 
-  local result, reason = ItemFilters:IncludeBelowItemLevel({ quality = Enum.ItemQuality.Poor }, state, "DESTROY")
+  local result, reason = ItemFilters:IncludeBelowItemLevel({ quality = Qualities.Poor }, state, "DESTROY")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -1101,8 +1104,8 @@ do
   local ItemFilters = setupContext({ Items = Items })
   local state = { enabled = true, value = 50, scope = "BOTH", qualities = getQualities() }
 
-  local sell = ItemFilters:IncludeBelowItemLevel({ quality = Enum.ItemQuality.Poor }, state, "SELL")
-  local destroy = ItemFilters:IncludeBelowItemLevel({ quality = Enum.ItemQuality.Poor }, state, "DESTROY")
+  local sell = ItemFilters:IncludeBelowItemLevel({ quality = Qualities.Poor }, state, "SELL")
+  local destroy = ItemFilters:IncludeBelowItemLevel({ quality = Qualities.Poor }, state, "DESTROY")
 
   assert(sell == ItemFilters.JUNK)
   assert(destroy == ItemFilters.JUNK)
@@ -1125,7 +1128,7 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local result, reason = ItemFilters:IncludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:IncludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.JUNK)
   assert(reason == "Profile Options > Include By Equipment Type (Plate)")
@@ -1144,7 +1147,7 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = false, scope = "BOTH", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local result, reason = ItemFilters:IncludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:IncludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -1163,7 +1166,7 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local result, reason = ItemFilters:IncludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:IncludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -1182,7 +1185,7 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local result, reason = ItemFilters:IncludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:IncludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -1203,7 +1206,7 @@ do
   qualities.epic = false
   local state = { enabled = true, scope = "BOTH", qualities = qualities, armor = {}, weapons = {} }
 
-  local result, reason = ItemFilters:IncludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result, reason = ItemFilters:IncludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -1222,7 +1225,7 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = true, scope = "SELL", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local result = ItemFilters:IncludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
+  local result = ItemFilters:IncludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
 
   assert(result == ItemFilters.JUNK)
 end
@@ -1240,7 +1243,7 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = true, scope = "SELL", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local result, reason = ItemFilters:IncludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "DESTROY")
+  local result, reason = ItemFilters:IncludeByEquipmentType({ quality = Qualities.Epic }, state, "DESTROY")
 
   assert(result == ItemFilters.PASS)
   assert(reason == nil)
@@ -1259,8 +1262,8 @@ do
   local ItemFilters = setupContext({ Items = Items, EquipmentTypes = EquipmentTypes })
   local state = { enabled = true, scope = "BOTH", qualities = getQualities(), armor = {}, weapons = {} }
 
-  local sell = ItemFilters:IncludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "SELL")
-  local destroy = ItemFilters:IncludeByEquipmentType({ quality = Enum.ItemQuality.Epic }, state, "DESTROY")
+  local sell = ItemFilters:IncludeByEquipmentType({ quality = Qualities.Epic }, state, "SELL")
+  local destroy = ItemFilters:IncludeByEquipmentType({ quality = Qualities.Epic }, state, "DESTROY")
 
   assert(sell == ItemFilters.JUNK)
   assert(destroy == ItemFilters.JUNK)
@@ -1364,7 +1367,7 @@ end
 -- Test: an item priced above the value is not junk, with a reason naming the option and the value.
 do
   local ItemFilters = setupContext()
-  local item = { price = 600, quantity = 1, quality = Enum.ItemQuality.Epic }
+  local item = { price = 600, quantity = 1, quality = Qualities.Epic }
   local state = { enabled = true, value = 500, scope = "DESTROY", qualities = getQualities() }
 
   local result, reason = ItemFilters:ExcludeAbovePrice(item, state, "DESTROY")
@@ -1376,7 +1379,7 @@ end
 -- Test: passes when the option is disabled.
 do
   local ItemFilters = setupContext()
-  local item = { price = 600, quantity = 1, quality = Enum.ItemQuality.Epic }
+  local item = { price = 600, quantity = 1, quality = Qualities.Epic }
   local state = { enabled = false, value = 500, scope = "DESTROY", qualities = getQualities() }
 
   local result, reason = ItemFilters:ExcludeAbovePrice(item, state, "DESTROY")
@@ -1388,7 +1391,7 @@ end
 -- Test: passes when the filter type is not in the option's scope.
 do
   local ItemFilters = setupContext()
-  local item = { price = 600, quantity = 1, quality = Enum.ItemQuality.Epic }
+  local item = { price = 600, quantity = 1, quality = Qualities.Epic }
   local state = { enabled = true, value = 500, scope = "DESTROY", qualities = getQualities() }
 
   local result, reason = ItemFilters:ExcludeAbovePrice(item, state, "SELL")
@@ -1400,7 +1403,7 @@ end
 -- Test: a scope of both applies to each filter type, and excludes.
 do
   local ItemFilters = setupContext()
-  local item = { price = 600, quantity = 1, quality = Enum.ItemQuality.Epic }
+  local item = { price = 600, quantity = 1, quality = Qualities.Epic }
   local state = { enabled = true, value = 500, scope = "BOTH", qualities = getQualities() }
 
   local sell = ItemFilters:ExcludeAbovePrice(item, state, "SELL")
@@ -1413,7 +1416,7 @@ end
 -- Test: passes when the price is not above the value.
 do
   local ItemFilters = setupContext()
-  local item = { price = 500, quantity = 1, quality = Enum.ItemQuality.Epic }
+  local item = { price = 500, quantity = 1, quality = Qualities.Epic }
   local state = { enabled = true, value = 500, scope = "DESTROY", qualities = getQualities() }
 
   local result, reason = ItemFilters:ExcludeAbovePrice(item, state, "DESTROY")
@@ -1425,7 +1428,7 @@ end
 -- Test: compares the price of the whole stack.
 do
   local ItemFilters = setupContext()
-  local item = { price = 100, quantity = 10, quality = Enum.ItemQuality.Epic }
+  local item = { price = 100, quantity = 10, quality = Qualities.Epic }
   local state = { enabled = true, value = 500, scope = "DESTROY", qualities = getQualities() }
 
   local result = ItemFilters:ExcludeAbovePrice(item, state, "DESTROY")
@@ -1436,8 +1439,8 @@ end
 -- Test: passes for an item with no value.
 do
   local ItemFilters = setupContext()
-  local flagged = { noValue = true, price = 100, quantity = 1, quality = Enum.ItemQuality.Epic }
-  local priceless = { noValue = false, price = 0, quantity = 1, quality = Enum.ItemQuality.Epic }
+  local flagged = { noValue = true, price = 100, quantity = 1, quality = Qualities.Epic }
+  local priceless = { noValue = false, price = 0, quantity = 1, quality = Qualities.Epic }
   local state = { enabled = true, value = 0, scope = "DESTROY", qualities = getQualities() }
 
   assert(ItemFilters:ExcludeAbovePrice(flagged, state, "DESTROY") == ItemFilters.PASS)
@@ -1447,7 +1450,7 @@ end
 -- Test: passes when the item's quality is not selected.
 do
   local ItemFilters = setupContext()
-  local item = { price = 600, quantity = 1, quality = Enum.ItemQuality.Epic }
+  local item = { price = 600, quantity = 1, quality = Qualities.Epic }
   local qualities = getQualities()
   qualities.epic = false
   local state = { enabled = true, value = 500, scope = "DESTROY", qualities = qualities }
@@ -1465,7 +1468,7 @@ end
 -- Test: an item priced below the value is junk, with a reason naming the option and the value.
 do
   local ItemFilters = setupContext()
-  local item = { price = 400, quantity = 1, quality = Enum.ItemQuality.Poor }
+  local item = { price = 400, quantity = 1, quality = Qualities.Poor }
   local state = { enabled = true, value = 500, scope = "SELL", qualities = getQualities() }
 
   local result, reason = ItemFilters:IncludeBelowPrice(item, state, "SELL")
@@ -1477,7 +1480,7 @@ end
 -- Test: passes when the option is disabled.
 do
   local ItemFilters = setupContext()
-  local item = { price = 400, quantity = 1, quality = Enum.ItemQuality.Poor }
+  local item = { price = 400, quantity = 1, quality = Qualities.Poor }
   local state = { enabled = false, value = 500, scope = "SELL", qualities = getQualities() }
 
   local result, reason = ItemFilters:IncludeBelowPrice(item, state, "SELL")
@@ -1489,7 +1492,7 @@ end
 -- Test: passes when the filter type is not in the option's scope.
 do
   local ItemFilters = setupContext()
-  local item = { price = 400, quantity = 1, quality = Enum.ItemQuality.Poor }
+  local item = { price = 400, quantity = 1, quality = Qualities.Poor }
   local state = { enabled = true, value = 500, scope = "SELL", qualities = getQualities() }
 
   local result, reason = ItemFilters:IncludeBelowPrice(item, state, "DESTROY")
@@ -1501,7 +1504,7 @@ end
 -- Test: a scope of both applies to each filter type, and includes.
 do
   local ItemFilters = setupContext()
-  local item = { price = 400, quantity = 1, quality = Enum.ItemQuality.Poor }
+  local item = { price = 400, quantity = 1, quality = Qualities.Poor }
   local state = { enabled = true, value = 500, scope = "BOTH", qualities = getQualities() }
 
   local sell = ItemFilters:IncludeBelowPrice(item, state, "SELL")
@@ -1514,7 +1517,7 @@ end
 -- Test: passes when the price is not below the value.
 do
   local ItemFilters = setupContext()
-  local item = { price = 500, quantity = 1, quality = Enum.ItemQuality.Poor }
+  local item = { price = 500, quantity = 1, quality = Qualities.Poor }
   local state = { enabled = true, value = 500, scope = "SELL", qualities = getQualities() }
 
   local result, reason = ItemFilters:IncludeBelowPrice(item, state, "SELL")
@@ -1526,7 +1529,7 @@ end
 -- Test: compares the price of the whole stack.
 do
   local ItemFilters = setupContext()
-  local item = { price = 100, quantity = 10, quality = Enum.ItemQuality.Poor }
+  local item = { price = 100, quantity = 10, quality = Qualities.Poor }
   local state = { enabled = true, value = 500, scope = "SELL", qualities = getQualities() }
 
   local result, reason = ItemFilters:IncludeBelowPrice(item, state, "SELL")
@@ -1538,8 +1541,8 @@ end
 -- Test: passes for an item with no value.
 do
   local ItemFilters = setupContext()
-  local flagged = { noValue = true, price = 100, quantity = 1, quality = Enum.ItemQuality.Poor }
-  local priceless = { noValue = false, price = 0, quantity = 1, quality = Enum.ItemQuality.Poor }
+  local flagged = { noValue = true, price = 100, quantity = 1, quality = Qualities.Poor }
+  local priceless = { noValue = false, price = 0, quantity = 1, quality = Qualities.Poor }
   local state = { enabled = true, value = 500, scope = "SELL", qualities = getQualities() }
 
   assert(ItemFilters:IncludeBelowPrice(flagged, state, "SELL") == ItemFilters.PASS)
@@ -1549,7 +1552,7 @@ end
 -- Test: passes when the item's quality is not selected.
 do
   local ItemFilters = setupContext()
-  local item = { price = 400, quantity = 1, quality = Enum.ItemQuality.Poor }
+  local item = { price = 400, quantity = 1, quality = Qualities.Poor }
   local qualities = getQualities()
   qualities.poor = false
   local state = { enabled = true, value = 500, scope = "SELL", qualities = qualities }

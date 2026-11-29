@@ -58,6 +58,7 @@
   <!-- Items -->
   <Script file="src\items\bag-items-cache.lua"/>
   <Script file="src\items\equipment-types.lua"/>
+  <Script file="src\items\item-qualities.lua"/>
   <Script file="src\items\items.lua"/>
 
   <!-- Lists -->

@@ -8,6 +8,7 @@ local Destroyer = Addon:GetModule("Destroyer")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
 local ItemFilters = Addon:GetModule("ItemFilters")
+local ItemQualities = Addon:GetModule("ItemQualities")
 local Items = Addon:GetModule("Items")
 local JunkItemsCache = Addon:GetModule("JunkItemsCache")
 local L = Addon:GetModule("Locale")
@@ -54,13 +55,7 @@ local Selection = {}
 --- @param qualities ItemQualitiesState
 --- @return boolean
 function Selection:IsQualitySelected(item, qualities)
-  return (
-    (qualities.poor and item.quality == Enum.ItemQuality.Poor) or
-    (qualities.common and item.quality == (Enum.ItemQuality.Common or Enum.ItemQuality.Standard)) or
-    (qualities.uncommon and item.quality == (Enum.ItemQuality.Uncommon or Enum.ItemQuality.Good)) or
-    (qualities.rare and item.quality == Enum.ItemQuality.Rare) or
-    (qualities.epic and item.quality == Enum.ItemQuality.Epic)
-  )
+  return ItemQualities:IsSelected(item.quality, qualities)
 end
 
 --- Returns `true` if the item's type is selected in `types`.
