@@ -1,4 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local L = Addon:GetModule("Locale")
 
 --- @class Widgets
@@ -58,7 +59,7 @@ function Widgets:TextFrame(options)
     backdrop = false,
     clipChildren = false
   })
-  frame.editBox:SetFontObject("GameFontNormal")
+  frame.editBox:SetFontObject(B.FontObjects.Normal)
   frame.editBox:SetTextColor(1, 1, 1)
   frame.editBox:SetAutoFocus(false)
   frame.editBox:SetMultiLine(true)

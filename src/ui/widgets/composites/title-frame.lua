@@ -1,5 +1,6 @@
 local ADDON_NAME = ... ---@type string
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 
 --- @class Widgets
@@ -26,7 +27,7 @@ function Widgets:TitleFrame(options)
   options.name = Addon:IfNil(options.name, Widgets:GetUniqueName("TitleFrame"))
   options.frameType = "Frame"
   options.titleText = Addon:IfNil(options.titleText, ADDON_NAME)
-  options.titleTemplate = Addon:IfNil(options.titleTemplate, "GameFontNormal")
+  options.titleTemplate = Addon:IfNil(options.titleTemplate, B.FontObjects.Normal:GetName())
   options.titleJustify = Addon:IfNil(options.titleJustify, "CENTER")
 
   local onUpdateTooltip = options.onUpdateTooltip

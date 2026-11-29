@@ -92,7 +92,7 @@ function ComponentFactory:KeybindingCard(options)
       --- @field label FontString
       local box = Widgets:Frame({ parent = parent })
 
-      box.label = box:CreateFontString("$parent_Label", "ARTWORK", "GameFontNormal")
+      box.label = box:CreateFontString("$parent_Label", "ARTWORK", B.FontObjects.Normal:GetName())
       box.label:SetPoint("LEFT", box, Widgets:Padding(0.5), 0)
       box.label:SetPoint("RIGHT", box, -Widgets:Padding(0.5), 0)
       box.label:SetWordWrap(false)

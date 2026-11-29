@@ -1,4 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local Widgets = Addon:GetModule("Widgets")
 
@@ -68,7 +69,7 @@ function ComponentFactory:TitledPanel(options)
 
     --- @param parent Frame
     frameFactory = function(parent)
-      local fontString = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+      local fontString = parent:CreateFontString(nil, "ARTWORK", B.FontObjects.Normal:GetName())
       fontString:SetJustifyH(options.titleJustify or "CENTER")
       fontString:SetWordWrap(false)
       fontString:SetText(options.titleText)

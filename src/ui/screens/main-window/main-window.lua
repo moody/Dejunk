@@ -126,7 +126,7 @@ Components.TitleBarVersionText = Components.Root.TitleRow:AddRow({ justify = "CE
 Components.TitleBarVersionText:AddChild({
   --- @param parent Frame
   frameFactory = function(parent)
-    local fontString = parent:CreateFontString("$parent_VersionText", "ARTWORK", "GameFontNormalSmall")
+    local fontString = parent:CreateFontString("$parent_VersionText", "ARTWORK", B.FontObjects.Small:GetName())
     fontString:SetText(Colors.Grey(Addon.VERSION))
     return fontString
   end
@@ -370,7 +370,7 @@ local function addFooterSegment(options)
 
     --- @param parent Frame
     frameFactory = function(parent)
-      local fontString = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+      local fontString = parent:CreateFontString(nil, "ARTWORK", B.FontObjects.Normal:GetName())
       fontString:SetJustifyH(options.justify)
       fontString:SetJustifyV("MIDDLE")
       fontString:SetWordWrap(false)
