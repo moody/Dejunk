@@ -54,12 +54,15 @@ local IsAltKeyDown = IsAltKeyDown or throw("IsAltKeyDown")
 local IsControlKeyDown = IsControlKeyDown or throw("IsControlKeyDown")
 local IsShiftKeyDown = IsShiftKeyDown or throw("IsShiftKeyDown")
 
+-- Merchant.
+local GetRepairAllCost = GetRepairAllCost or throw("GetRepairAllCost")
+local ITEM_REPAIR_SOUND = SOUNDKIT and SOUNDKIT.ITEM_REPAIR or throw("SOUNDKIT.ITEM_REPAIR")
+local PlaySound = PlaySound or throw("PlaySound")
+local RepairAllItems = RepairAllItems or throw("RepairAllItems")
+
 -- Money.
-local GetCoinTextureString = (
-  C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString or
-  GetCoinTextureString or
-  throw("GetCoinTextureString")
-)
+local GetMoney = GetMoney or throw("GetMoney")
+local GetMoneyString = GetMoneyString or throw("GetMoneyString")
 
 -- Tooltip.
 local GetItemInfoFromHyperlink = GetItemInfoFromHyperlink or throw("GetItemInfoFromHyperlink")
@@ -477,6 +480,19 @@ function B.Merchant:IsOpen()
   return B.Frames.Merchant:IsShown()
 end
 
+--- Returns the copper cost to repair all items, and `true` if they can be repaired.
+--- @return number cost
+--- @return boolean? canRepair
+function B.Merchant:GetRepairAllCost()
+  return GetRepairAllCost()
+end
+
+--- Repairs all items and plays the repair sound.
+function B.Merchant:RepairAllItems()
+  RepairAllItems()
+  PlaySound(ITEM_REPAIR_SOUND)
+end
+
 -- =============================================================================
 -- Blizzard - Money
 -- =============================================================================
@@ -488,7 +504,13 @@ B.Money = {}
 --- @param copper number
 --- @return string
 function B.Money:GetCoinText(copper)
-  return GetCoinTextureString(copper)
+  return GetMoneyString(copper)
+end
+
+--- Returns the copper the player has.
+--- @return number copper
+function B.Money:GetPlayerMoney()
+  return GetMoney()
 end
 
 -- =============================================================================

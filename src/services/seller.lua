@@ -44,10 +44,9 @@ EventManager:On(E.Wow.MerchantShow, function()
 
     -- Auto repair.
     if profileSettings.autoRepair then
-      local repairCost, canRepair = GetRepairAllCost()
-      if canRepair and GetMoney() >= repairCost then
-        RepairAllItems()
-        PlaySound(SOUNDKIT.ITEM_REPAIR)
+      local repairCost, canRepair = B.Merchant:GetRepairAllCost()
+      if canRepair and B.Money:GetPlayerMoney() >= repairCost then
+        B.Merchant:RepairAllItems()
         Addon:Print(L.REPAIRED_ALL_ITEMS:format(B.Money:GetCoinText(repairCost)))
       end
     end
