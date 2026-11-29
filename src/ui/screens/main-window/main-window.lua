@@ -128,7 +128,7 @@ Components.TitleBarVersionText:AddChild({
   --- @param parent Frame
   frameFactory = function(parent)
     local fontString = parent:CreateFontString("$parent_VersionText", "ARTWORK", B.FontObjects.Small:GetName())
-    fontString:SetText(Colors.Grey(Addon.VERSION))
+    fontString:SetText(Colors.Grey(B.Game.ADDON_VERSION))
     return fontString
   end
 })

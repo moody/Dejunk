@@ -82,7 +82,7 @@ local function getTooltipLines(profile)
   if #characterKeys > 0 then
     lines[#lines + 1] = L.USED_BY
 
-    local currentCharacterKey = Addon:GetCharacterKey()
+    local currentCharacterKey = B.Utils:GetCharacterKey()
     for index, characterKey in ipairs(characterKeys) do
       if index > MAX_LISTED_CHARACTERS then
         lines[#lines + 1] = Colors.Grey(L.COUNT_HIDDEN:format(#characterKeys - MAX_LISTED_CHARACTERS))
@@ -118,7 +118,7 @@ local function activateProfile(profile)
   if isActiveProfile(profile) then return end
 
   StateManager:Dispatch(ActionCreators.Profiles.assignProfile({
-    characterKey = Addon:GetCharacterKey(),
+    characterKey = B.Utils:GetCharacterKey(),
     profileId = profile.id
   }))
 end

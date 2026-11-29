@@ -9,8 +9,6 @@ local Addon = select(2, ...)
 -- Addon - Constants
 -- ============================================================================
 
-Addon.VERSION = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version")
-
 --@debug@
 Addon.IS_DEBUG = false
 --@end-debug@
@@ -18,14 +16,6 @@ Addon.IS_DEBUG = false
 -- ============================================================================
 -- Addon - Methods
 -- ============================================================================
-
---- Returns a string in the format: `"CharName-RealmName"`. On Forever it is the full name alone, since the realm
---- there is not guaranteed to be unique.
---- @return string
-function Addon:GetCharacterKey()
-  if Addon:GetModule("Blizzard").Game.IS_FOREVER then return GetUnitName("player") end
-  return ("%s-%s"):format(UnitName("player"), GetNormalizedRealmName())
-end
 
 --- Returns a 64-bit unique identifier.
 --- @return string

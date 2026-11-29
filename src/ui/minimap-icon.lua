@@ -51,7 +51,7 @@ local function onUpdateTooltip(frame)
     return
   end
 
-  TooltipUtils:AddDoubleLine(GameTooltip, Colors.Blue(ADDON_NAME), Colors.Grey(Addon.VERSION))
+  TooltipUtils:AddDoubleLine(GameTooltip, Colors.Blue(ADDON_NAME), Colors.Grey(B.Game.ADDON_VERSION))
   TooltipUtils:AddBlankLine(GameTooltip)
   TooltipUtils:AddDoubleLine(
     GameTooltip,

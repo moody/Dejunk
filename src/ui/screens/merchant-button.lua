@@ -53,7 +53,7 @@ local rootComponent = Addon.Waffle:Flex({
           return
         end
 
-        TooltipUtils:AddDoubleLine(tooltip, Colors.Blue(ADDON_NAME), Colors.Grey(Addon.VERSION))
+        TooltipUtils:AddDoubleLine(tooltip, Colors.Blue(ADDON_NAME), Colors.Grey(B.Game.ADDON_VERSION))
         TooltipUtils:AddBlankLine(tooltip)
         TooltipUtils:AddDoubleLine(
           tooltip,

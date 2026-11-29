@@ -1,3 +1,4 @@
+local ADDON_NAME = ... ---@type string
 local Addon = select(2, ...) ---@type Addon
 
 --- @class Blizzard
@@ -65,6 +66,7 @@ local ITEM_INVENTORY_LOCATION_BAGS = ITEM_INVENTORY_LOCATION_BAGS
 local ITEM_INVENTORY_LOCATION_PLAYER = ITEM_INVENTORY_LOCATION_PLAYER
 
 -- Game.
+local GetAddOnMetadata = C_AddOns and C_AddOns.GetAddOnMetadata or throw("C_AddOns.GetAddOnMetadata")
 local WOW_PROJECT_ID = WOW_PROJECT_ID or throw("WOW_PROJECT_ID")
 
 -- Item.
@@ -108,8 +110,11 @@ local GetItemInfoFromHyperlink = GetItemInfoFromHyperlink or throw("GetItemInfoF
 
 -- Utils.
 local CreateFrame = CreateFrame or throw("CreateFrame")
+local GetNormalizedRealmName = GetNormalizedRealmName or throw("GetNormalizedRealmName")
 local GetTime = GetTime or throw("GetTime")
+local GetUnitName = GetUnitName or throw("GetUnitName")
 local InCombatLockdown = InCombatLockdown or throw("InCombatLockdown")
+local UnitName = UnitName or throw("UnitName")
 
 -- =============================================================================
 -- Blizzard - Strings
@@ -284,7 +289,7 @@ B.Frames = {
 -- Blizzard - Game
 -- =============================================================================
 
---- The version of the game that is running. Only the flag for that version is true.
+--- The game's own version flags, and the addon's version.
 B.Game = {
   IS_RETAIL = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE,
   IS_VANILLA = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC,
@@ -292,7 +297,11 @@ B.Game = {
   IS_WRATH = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC,
   IS_CATA = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC,
   IS_MISTS = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC,
-  IS_FOREVER = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
+  IS_FOREVER = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT,
+
+  --- The `Version` field of the addon's TOC file.
+  --- @type string
+  ADDON_VERSION = GetAddOnMetadata(ADDON_NAME, "Version")
 }
 
 -- =============================================================================
@@ -1083,6 +1092,14 @@ B.Utils = {}
 --- @return T frameType
 function B.Utils:CreateFrame(frameType, name, parent, template)
   return CreateFrame(frameType, name, parent, template)
+end
+
+--- Returns a string in the format: `"CharName-RealmName"`. On Forever it is the full name alone, since the realm
+--- there is not guaranteed to be unique.
+--- @return string
+function B.Utils:GetCharacterKey()
+  if B.Game.IS_FOREVER then return GetUnitName("player") end
+  return ("%s-%s"):format(UnitName("player"), GetNormalizedRealmName())
 end
 
 --- Returns the current time in seconds. It is the same for every call within a frame.
