@@ -138,18 +138,18 @@ do
     if not B.Item:IsEquippable(item.link) then return false end
     if B.Item:IsCosmetic(item.link) then return false end
 
-    if item.classId == Enum.ItemClass.Armor then
+    if B.ItemClass:IsArmor(item.classId) then
       if invTypeExceptions[item.invType] then return true end
       return not (
-        item.subclassId == Enum.ItemArmorSubclass.Generic or
-        item.subclassId == Enum.ItemArmorSubclass.Cosmetic
+        B.ItemSubclass:IsGeneric(item.classId, item.subclassId) or
+        B.ItemSubclass:IsCosmeticArmor(item.classId, item.subclassId)
       )
     end
 
-    if item.classId == Enum.ItemClass.Weapon then
+    if B.ItemClass:IsWeapon(item.classId) then
       return not (
-        item.subclassId == Enum.ItemWeaponSubclass.Generic or
-        item.subclassId == Enum.ItemWeaponSubclass.Fishingpole
+        B.ItemSubclass:IsGeneric(item.classId, item.subclassId) or
+        B.ItemSubclass:IsFishingPole(item.classId, item.subclassId)
       )
     end
 

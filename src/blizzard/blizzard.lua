@@ -626,6 +626,20 @@ end
 --- Game functions for item classes.
 B.ItemClass = {}
 
+--- Returns `true` if the class is armor.
+--- @param classId integer
+--- @return boolean
+function B.ItemClass:IsArmor(classId)
+  return classId == Enum.ItemClass.Armor
+end
+
+--- Returns `true` if the class is weapons.
+--- @param classId integer
+--- @return boolean
+function B.ItemClass:IsWeapon(classId)
+  return classId == Enum.ItemClass.Weapon
+end
+
 --- Returns `true` if the class is battle pets. Always `false` on clients without them.
 --- @param classId integer
 --- @return boolean
@@ -745,6 +759,33 @@ end
 function B.ItemSubclass:GetName(classId, subclassId)
   local name = GetItemSubClassInfo(classId, subclassId)
   return name
+end
+
+--- Returns `true` for the Generic subclass of armor and of weapons.
+--- @param classId integer
+--- @param subclassId integer
+--- @return boolean
+function B.ItemSubclass:IsGeneric(classId, subclassId)
+  if classId == Enum.ItemClass.Armor then return subclassId == Enum.ItemArmorSubclass.Generic end
+  if classId == Enum.ItemClass.Weapon then return subclassId == Enum.ItemWeaponSubclass.Generic end
+  return false
+end
+
+--- Returns `true` for the Cosmetic subclass of armor. Always `false` on clients without it.
+--- @param classId integer
+--- @param subclassId integer
+--- @return boolean
+function B.ItemSubclass:IsCosmeticArmor(classId, subclassId)
+  local cosmetic = Enum.ItemArmorSubclass.Cosmetic
+  return cosmetic ~= nil and classId == Enum.ItemClass.Armor and subclassId == cosmetic
+end
+
+--- Returns `true` for the fishing pole subclass of weapons.
+--- @param classId integer
+--- @param subclassId integer
+--- @return boolean
+function B.ItemSubclass:IsFishingPole(classId, subclassId)
+  return classId == Enum.ItemClass.Weapon and subclassId == Enum.ItemWeaponSubclass.Fishingpole
 end
 
 --- Returns `true` for the artifact relic subclass of gems. Always `false` on clients without it.

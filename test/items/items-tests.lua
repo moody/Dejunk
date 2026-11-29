@@ -8,24 +8,46 @@ local TestGame = require("test/test-game")
 -- Setup
 -- ============================================================================
 
---- The `Enum` values that `Items:IsItemEquipment()` compares against.
-local Enum = {
-  ItemClass = { Weapon = 2, Armor = 4 },
-  ItemArmorSubclass = { Generic = 0, Plate = 4, Cosmetic = 5 },
-  ItemWeaponSubclass = { Generic = 9, Dagger = 15, Fishingpole = 20 }
-}
-
 --- Returns `Items` and a test game, from a new context.
 --- @return Items Items
 --- @return TestGameInstance Game
 local function setupContext()
   local Context = Harness:NewContext()
   local Game = TestGame:New(Context)
-  Context:SetGlobal("Enum", Enum)
 
   Context:Load("src/items/items.lua")
 
   return Context:GetModule("Items"), Game
+end
+
+--- The facts about an item that `Items:IsItemEquipment()` asks the game. Each one is `false` unless set.
+--- @class EquipmentFacts
+--- @field isEquippable? boolean
+--- @field isCosmetic? boolean
+--- @field isArmor? boolean
+--- @field isWeapon? boolean
+--- @field isGeneric? boolean The subclass is Generic.
+--- @field isCosmeticArmor? boolean The subclass is the Cosmetic armor subclass.
+--- @field isFishingPole? boolean
+
+--- Makes the fake `Blizzard` of the game answer the given facts about every item.
+--- @param Game TestGameInstance
+--- @param facts EquipmentFacts
+local function stubEquipmentFacts(Game, facts)
+  local ItemSpy = Mocks:CreateSpy(Game.Blizzard.Item)
+  ItemSpy:Stub("IsEquippable"):Returns(facts.isEquippable == true)
+  ItemSpy:Stub("IsCosmetic"):Returns(facts.isCosmetic == true)
+
+  Game.Blizzard.ItemClass = {}
+  local ItemClassSpy = Mocks:CreateSpy(Game.Blizzard.ItemClass)
+  ItemClassSpy:Stub("IsArmor"):Returns(facts.isArmor == true)
+  ItemClassSpy:Stub("IsWeapon"):Returns(facts.isWeapon == true)
+
+  Game.Blizzard.ItemSubclass = {}
+  local ItemSubclassSpy = Mocks:CreateSpy(Game.Blizzard.ItemSubclass)
+  ItemSubclassSpy:Stub("IsGeneric"):Returns(facts.isGeneric == true)
+  ItemSubclassSpy:Stub("IsCosmeticArmor"):Returns(facts.isCosmeticArmor == true)
+  ItemSubclassSpy:Stub("IsFishingPole"):Returns(facts.isFishingPole == true)
 end
 
 -- ============================================================================
@@ -184,7 +206,6 @@ end
 do
   local Items = setupContext()
   local item = { name = "a", price = 5, quantity = 1, quality = 1, bag = 0, slot = 1 }
-
   assert(Items.compareByStackPrice(item, item) == false)
 end
 
@@ -195,124 +216,73 @@ end
 -- Test: returns false for an item that cannot be equipped.
 do
   local Items, Game = setupContext()
-  local ItemSpy = Mocks:CreateSpy(Game.Blizzard.Item)
-  ItemSpy:Stub("IsEquippable"):Returns(false)
-  ItemSpy:Stub("IsCosmetic"):Returns(false)
-  local item = { link = "LINK", classId = Enum.ItemClass.Armor, subclassId = Enum.ItemArmorSubclass.Plate }
-
-  assert(Items:IsItemEquipment(item) == false)
+  stubEquipmentFacts(Game, { isArmor = true })
+  assert(Items:IsItemEquipment({ link = "LINK" }) == false)
 end
 
 -- Test: returns false for a cosmetic item.
 do
   local Items, Game = setupContext()
-  local ItemSpy = Mocks:CreateSpy(Game.Blizzard.Item)
-  ItemSpy:Stub("IsEquippable"):Returns(true)
-  ItemSpy:Stub("IsCosmetic"):Returns(true)
-  local item = { link = "LINK", classId = Enum.ItemClass.Armor, subclassId = Enum.ItemArmorSubclass.Plate }
-
-  assert(Items:IsItemEquipment(item) == false)
+  stubEquipmentFacts(Game, { isEquippable = true, isCosmetic = true, isArmor = true })
+  assert(Items:IsItemEquipment({ link = "LINK" }) == false)
 end
 
 -- Test: returns true for armor of a specific subclass.
 do
   local Items, Game = setupContext()
-  local ItemSpy = Mocks:CreateSpy(Game.Blizzard.Item)
-  ItemSpy:Stub("IsEquippable"):Returns(true)
-  ItemSpy:Stub("IsCosmetic"):Returns(false)
-  local item = { link = "LINK", classId = Enum.ItemClass.Armor, subclassId = Enum.ItemArmorSubclass.Plate }
-
-  assert(Items:IsItemEquipment(item) == true)
+  stubEquipmentFacts(Game, { isEquippable = true, isArmor = true })
+  assert(Items:IsItemEquipment({ link = "LINK" }) == true)
 end
 
 -- Test: returns false for armor of the Cosmetic subclass.
 do
   local Items, Game = setupContext()
-  local ItemSpy = Mocks:CreateSpy(Game.Blizzard.Item)
-  ItemSpy:Stub("IsEquippable"):Returns(true)
-  ItemSpy:Stub("IsCosmetic"):Returns(false)
-  local item = { link = "LINK", classId = Enum.ItemClass.Armor, subclassId = Enum.ItemArmorSubclass.Cosmetic }
-
-  assert(Items:IsItemEquipment(item) == false)
+  stubEquipmentFacts(Game, { isEquippable = true, isArmor = true, isCosmeticArmor = true })
+  assert(Items:IsItemEquipment({ link = "LINK" }) == false)
 end
 
 -- Test: returns false for armor of the Generic subclass, such as a shirt.
 do
   local Items, Game = setupContext()
-  local ItemSpy = Mocks:CreateSpy(Game.Blizzard.Item)
-  ItemSpy:Stub("IsEquippable"):Returns(true)
-  ItemSpy:Stub("IsCosmetic"):Returns(false)
-  local item = {
-    link = "LINK",
-    classId = Enum.ItemClass.Armor,
-    subclassId = Enum.ItemArmorSubclass.Generic,
-    invType = "INVTYPE_BODY"
-  }
-
-  assert(Items:IsItemEquipment(item) == false)
+  stubEquipmentFacts(Game, { isEquippable = true, isArmor = true, isGeneric = true })
+  assert(Items:IsItemEquipment({ link = "LINK", invType = "INVTYPE_BODY" }) == false)
 end
 
 -- Test: returns true for Generic armor that is a ring, neck, trinket, or holdable.
 do
   local Items, Game = setupContext()
-  local ItemSpy = Mocks:CreateSpy(Game.Blizzard.Item)
-  ItemSpy:Stub("IsEquippable"):Returns(true)
-  ItemSpy:Stub("IsCosmetic"):Returns(false)
-
+  stubEquipmentFacts(Game, { isEquippable = true, isArmor = true, isGeneric = true })
   for _, invType in ipairs({ "INVTYPE_FINGER", "INVTYPE_NECK", "INVTYPE_TRINKET", "INVTYPE_HOLDABLE" }) do
-    local item = {
-      link = "LINK",
-      classId = Enum.ItemClass.Armor,
-      subclassId = Enum.ItemArmorSubclass.Generic,
-      invType = invType
-    }
-
-    assert(Items:IsItemEquipment(item) == true)
+    assert(Items:IsItemEquipment({ link = "LINK", invType = invType }) == true)
   end
 end
 
 -- Test: returns true for a weapon of a specific subclass.
 do
   local Items, Game = setupContext()
-  local ItemSpy = Mocks:CreateSpy(Game.Blizzard.Item)
-  ItemSpy:Stub("IsEquippable"):Returns(true)
-  ItemSpy:Stub("IsCosmetic"):Returns(false)
-  local item = { link = "LINK", classId = Enum.ItemClass.Weapon, subclassId = Enum.ItemWeaponSubclass.Dagger }
-
-  assert(Items:IsItemEquipment(item) == true)
+  stubEquipmentFacts(Game, { isEquippable = true, isWeapon = true })
+  assert(Items:IsItemEquipment({ link = "LINK" }) == true)
 end
 
 -- Test: returns false for a weapon of the Generic subclass.
 do
   local Items, Game = setupContext()
-  local ItemSpy = Mocks:CreateSpy(Game.Blizzard.Item)
-  ItemSpy:Stub("IsEquippable"):Returns(true)
-  ItemSpy:Stub("IsCosmetic"):Returns(false)
-  local item = { link = "LINK", classId = Enum.ItemClass.Weapon, subclassId = Enum.ItemWeaponSubclass.Generic }
-
-  assert(Items:IsItemEquipment(item) == false)
+  stubEquipmentFacts(Game, { isEquippable = true, isWeapon = true, isGeneric = true })
+  assert(Items:IsItemEquipment({ link = "LINK" }) == false)
 end
 
 -- Test: returns false for a fishing pole.
 do
   local Items, Game = setupContext()
-  local ItemSpy = Mocks:CreateSpy(Game.Blizzard.Item)
-  ItemSpy:Stub("IsEquippable"):Returns(true)
-  ItemSpy:Stub("IsCosmetic"):Returns(false)
-  local item = { link = "LINK", classId = Enum.ItemClass.Weapon, subclassId = Enum.ItemWeaponSubclass.Fishingpole }
-
-  assert(Items:IsItemEquipment(item) == false)
+  stubEquipmentFacts(Game, { isEquippable = true, isWeapon = true, isFishingPole = true })
+  assert(Items:IsItemEquipment({ link = "LINK" }) == false)
 end
 
 -- Test: returns false for an item that is neither armor nor a weapon.
 do
   local Items, Game = setupContext()
-  local ItemSpy = Mocks:CreateSpy(Game.Blizzard.Item)
-  ItemSpy:Stub("IsEquippable"):Returns(true)
-  ItemSpy:Stub("IsCosmetic"):Returns(false)
-  local item = { link = "LINK", classId = 0, subclassId = 0 }
-
-  assert(Items:IsItemEquipment(item) == false)
+  stubEquipmentFacts(Game, { isEquippable = true })
+  assert(Items:IsItemEquipment({ link = "LINK" }) == false)
 end
 
 print("All assertions passed.")
