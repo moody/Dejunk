@@ -1,12 +1,22 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local BagItemsCache = Addon:GetModule("BagItemsCache")
 
 --- @class EquipmentSetsCache
 local EquipmentSetsCache = Addon:GetModule("EquipmentSetsCache")
 
-local EMPTY = {}
-
 local cache = {}
+
+-- ============================================================================
+-- Local Functions
+-- ============================================================================
+
+--- Caches the slot of an equipment set item.
+--- @param bag integer
+--- @param slot integer
+local function cacheSlot(bag, slot)
+  cache[BagItemsCache:GetSlotKey(bag, slot)] = true
+end
 
 -- ============================================================================
 -- Functions
@@ -18,21 +28,7 @@ function EquipmentSetsCache:Refresh()
 
   for k in pairs(cache) do cache[k] = nil end
 
-  for _, equipmentSetId in pairs(C_EquipmentSet.GetEquipmentSetIDs() or EMPTY) do
-    for _, itemLocation in pairs(C_EquipmentSet.GetItemLocations(equipmentSetId) or EMPTY) do
-      -- See: Blizzard_FrameXML/EquipmentManager.lua -> `EquipmentManager_UnpackLocation()`.
-      if itemLocation and itemLocation >= 0 then
-        local player = bit.band(itemLocation, ITEM_INVENTORY_LOCATION_PLAYER) ~= 0
-        local bags = bit.band(itemLocation, ITEM_INVENTORY_LOCATION_BAGS) ~= 0
-        if player and bags then
-          itemLocation = itemLocation - ITEM_INVENTORY_LOCATION_PLAYER - ITEM_INVENTORY_LOCATION_BAGS
-          local bag = bit.rshift(itemLocation, ITEM_INVENTORY_BAG_BIT_OFFSET)
-          local slot = itemLocation - bit.lshift(bag, ITEM_INVENTORY_BAG_BIT_OFFSET)
-          cache[BagItemsCache:GetSlotKey(bag, slot)] = true
-        end
-      end
-    end
-  end
+  B.EquipmentSet:ForEachBagSlot(cacheSlot)
 end
 
 --- Returns `true` if the given `bag` and `slot` contains an equipment set item,

@@ -3,6 +3,9 @@ local Addon = select(2, ...) ---@type Addon
 --- @class Blizzard
 local B = Addon:GetModule("Blizzard")
 
+--- An empty table for loops over a missing result.
+local EMPTY = {}
+
 -- =============================================================================
 -- Local Functions
 -- =============================================================================
@@ -47,6 +50,14 @@ local NUM_BAG_SLOTS = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or throw("NU
 local ClearCursor = ClearCursor or throw("ClearCursor")
 local DeleteCursorItem = DeleteCursorItem or throw("DeleteCursorItem")
 local GetCursorInfo = GetCursorInfo or throw("GetCursorInfo")
+
+-- EquipmentSet. Missing on Classic Era and TBC.
+local C_EquipmentSet = C_EquipmentSet
+local GetEquipmentSetIDs = C_EquipmentSet and C_EquipmentSet.GetEquipmentSetIDs
+local GetEquipmentSetItemLocations = C_EquipmentSet and C_EquipmentSet.GetItemLocations
+local ITEM_INVENTORY_BAG_BIT_OFFSET = ITEM_INVENTORY_BAG_BIT_OFFSET
+local ITEM_INVENTORY_LOCATION_BAGS = ITEM_INVENTORY_LOCATION_BAGS
+local ITEM_INVENTORY_LOCATION_PLAYER = ITEM_INVENTORY_LOCATION_PLAYER
 
 -- Item.
 local C_Item = C_Item or throw("C_Item")
@@ -485,6 +496,36 @@ end
 --- Destroys the item held on the cursor.
 function B.Cursor:DeleteItem()
   DeleteCursorItem()
+end
+
+-- =============================================================================
+-- Blizzard - EquipmentSet
+-- =============================================================================
+
+--- Game functions for equipment sets.
+B.EquipmentSet = {}
+
+--- Calls `callback(bag, slot)` for every bag slot that holds an equipment set item. Does nothing on clients without
+--- equipment sets.
+--- @param callback fun(bag: integer, slot: integer)
+function B.EquipmentSet:ForEachBagSlot(callback)
+  if not (GetEquipmentSetIDs and GetEquipmentSetItemLocations) then return end
+
+  for _, equipmentSetId in pairs(GetEquipmentSetIDs() or EMPTY) do
+    for _, itemLocation in pairs(GetEquipmentSetItemLocations(equipmentSetId) or EMPTY) do
+      -- See: Blizzard_FrameXML/Shared/EquipmentManager.lua -> `EquipmentManager_GetLocationData()`.
+      if itemLocation and itemLocation >= 0 then
+        local player = bit.band(itemLocation, ITEM_INVENTORY_LOCATION_PLAYER) ~= 0
+        local bags = bit.band(itemLocation, ITEM_INVENTORY_LOCATION_BAGS) ~= 0
+        if player and bags then
+          itemLocation = itemLocation - ITEM_INVENTORY_LOCATION_PLAYER - ITEM_INVENTORY_LOCATION_BAGS
+          local bag = bit.rshift(itemLocation, ITEM_INVENTORY_BAG_BIT_OFFSET)
+          local slot = itemLocation - bit.lshift(bag, ITEM_INVENTORY_BAG_BIT_OFFSET)
+          callback(bag, slot)
+        end
+      end
+    end
+  end
 end
 
 -- =============================================================================
