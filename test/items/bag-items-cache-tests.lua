@@ -826,6 +826,21 @@ do
   assert(BagItemsCache:GetItem(0, 1).isEquipmentSet == false)
 end
 
+-- Test: does not flag any item on Vanilla and TBC, which have no equipment sets.
+do
+  for _, flag in ipairs({ "IS_VANILLA", "IS_TBC" }) do
+    local BagItemsCache, Game = setupContext()
+    Game.Blizzard.Game[flag] = true
+    Game.slots = { { bag = 0, slot = 1, itemId = 100 } }
+    Game.equipmentSetSlots = { { bag = 0, slot = 1 } }
+
+    Game:Fire(Game.E.Wow.PlayerLogin)
+    Game:AdvanceTicks(1)
+
+    assert(BagItemsCache:GetItem(0, 1).isEquipmentSet == false)
+  end
+end
+
 -- ============================================================================
 -- Tests - BagItemsCache:GetFreshItem()
 -- ============================================================================
