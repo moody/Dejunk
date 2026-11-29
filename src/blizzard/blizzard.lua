@@ -97,6 +97,12 @@ local RepairAllItems = RepairAllItems or throw("RepairAllItems")
 local GetMoney = GetMoney or throw("GetMoney")
 local GetMoneyString = GetMoneyString or throw("GetMoneyString")
 
+-- Popup. Older clients have no `StaticPopup_ForEachShownDialog`.
+local STATICPOPUP_NUMDIALOGS = STATICPOPUP_NUMDIALOGS
+local StaticPopup_ForEachShownDialog = StaticPopup_ForEachShownDialog
+local StaticPopup_Show = StaticPopup_Show or throw("StaticPopup_Show")
+local StaticPopupDialogs = StaticPopupDialogs or throw("StaticPopupDialogs")
+
 -- Tooltip.
 local GetItemInfoFromHyperlink = GetItemInfoFromHyperlink or throw("GetItemInfoFromHyperlink")
 
@@ -995,6 +1001,55 @@ end
 --- @return number copper
 function B.Money:GetPlayerMoney()
   return GetMoney()
+end
+
+-- =============================================================================
+-- Blizzard - Popup
+-- =============================================================================
+
+--- Game functions for the game's static popups.
+B.Popup = {}
+
+--- Registers the popup definition under `key`, so `Show()` can show it.
+--- @param key string
+--- @param definition table
+function B.Popup:Register(key, definition)
+  StaticPopupDialogs[key] = definition
+end
+
+--- Shows the popup registered under `key`.
+--- @param key string
+function B.Popup:Show(key)
+  StaticPopup_Show(key)
+end
+
+--- Calls `callback(popup)` for every popup that is shown.
+--- @param callback fun(popup: table)
+function B.Popup:ForEachShown(callback)
+  if StaticPopup_ForEachShownDialog then
+    StaticPopup_ForEachShownDialog(callback)
+  else
+    for i = 1, STATICPOPUP_NUMDIALOGS do
+      local popup = _G["StaticPopup" .. i]
+      if popup then callback(popup) end
+    end
+  end
+end
+
+--- Returns the first button of a shown popup.
+--- @param popup table
+--- @return Button
+function B.Popup:GetButton1(popup)
+  if type(popup.GetButton1) == "function" then return popup:GetButton1() end
+  return popup.button1
+end
+
+--- Returns the edit box of a shown popup that has one.
+--- @param popup table
+--- @return EditBox
+function B.Popup:GetEditBox(popup)
+  if type(popup.GetEditBox) == "function" then return popup:GetEditBox() end
+  return popup.editBox
 end
 
 -- =============================================================================
