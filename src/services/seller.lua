@@ -3,7 +3,6 @@ local B = Addon:GetModule("Blizzard")
 local BagItemsCache = Addon:GetModule("BagItemsCache")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
-local GetCoinTextureString = C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString or GetCoinTextureString
 local Items = Addon:GetModule("Items")
 local JunkFilter = Addon:GetModule("JunkFilter")
 local JunkItemsCache = Addon:GetModule("JunkItemsCache")
@@ -49,7 +48,7 @@ EventManager:On(E.Wow.MerchantShow, function()
       if canRepair and GetMoney() >= repairCost then
         RepairAllItems()
         PlaySound(SOUNDKIT.ITEM_REPAIR)
-        Addon:Print(L.REPAIRED_ALL_ITEMS:format(GetCoinTextureString(repairCost)))
+        Addon:Print(L.REPAIRED_ALL_ITEMS:format(B.Money:GetCoinText(repairCost)))
       end
     end
 

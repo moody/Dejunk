@@ -28,7 +28,7 @@ local function setupContext()
   Context:SetGlobal("C_Container", C_Container)
   Context:SetGlobal("ClearCursor", function() end)
   Context:SetGlobal("DeleteCursorItem", function() end)
-  Context:SetGlobal("GetCoinTextureString", function(copper) return copper .. "c" end)
+  Game.Blizzard.Money = { GetCoinText = function(_, copper) return copper .. "c" end }
 
   -- Each color returns its text unchanged.
   local Colors = {}

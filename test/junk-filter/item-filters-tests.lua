@@ -18,7 +18,7 @@ local Enum = { ItemQuality = { Poor = 0, Common = 1, Uncommon = 2, Rare = 3, Epi
 local function setupContext(modules)
   local Context = Harness:NewContext()
   Context:SetGlobal("Enum", Enum)
-  Context:SetGlobal("GetCoinTextureString", function(copper) return copper .. "c" end)
+  Context:SetModule("Blizzard", { Money = { GetCoinText = function(_, copper) return copper .. "c" end } })
 
   for name, module in pairs(modules or {}) do Context:SetModule(name, module) end
 

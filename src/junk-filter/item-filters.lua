@@ -1,7 +1,7 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local EquipmentTypes = Addon:GetModule("EquipmentTypes")
-local GetCoinTextureString = C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString or GetCoinTextureString
 local Items = Addon:GetModule("Items")
 local L = Addon:GetModule("Locale")
 local Lists = Addon:GetModule("Lists")
@@ -70,7 +70,7 @@ end
 --- @param state PriceOptionState
 --- @return string
 local function getPriceReason(labelText, state)
-  local valueText = Colors.Grey("(%s)"):format(Colors.White(GetCoinTextureString(state.value)))
+  local valueText = Colors.Grey("(%s)"):format(Colors.White(B.Money:GetCoinText(state.value)))
   return concat(L.PROFILE_OPTIONS_TEXT, labelText .. " " .. valueText)
 end
 

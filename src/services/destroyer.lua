@@ -1,8 +1,8 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
-local GetCoinTextureString = C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString or GetCoinTextureString
 local Items = Addon:GetModule("Items")
 local JunkFilter = Addon:GetModule("JunkFilter")
 local JunkItemsCache = Addon:GetModule("JunkItemsCache")
@@ -56,7 +56,7 @@ local function handleItem(item, attemptType)
 
   local link = item.quantity > 1 and (item.link .. "x" .. item.quantity) or item.link
   local price = Items:GetStackPrice(item)
-  link = link .. " " .. Colors.Grey("(%s)"):format(Colors.White(GetCoinTextureString(price)))
+  link = link .. " " .. Colors.Grey("(%s)"):format(Colors.White(B.Money:GetCoinText(price)))
   Popup:Confirm({
     text = L.DESTROY_ITEM_POPUP_HELP:format(link),
     alert = true,

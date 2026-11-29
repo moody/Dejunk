@@ -58,7 +58,7 @@ local function setupContext()
     PROFIT = "PROFIT %s",
     SOLD_ITEM = "SOLD_ITEM %s"
   })
-  Context:SetGlobal("GetCoinTextureString", function(copper) return copper .. "c" end)
+  Game.Blizzard.Money = { GetCoinText = function(_, copper) return copper .. "c" end }
   Context:Load("src/services/confirmer.lua")
 
   return Game, AddonSpy, removeFromBags

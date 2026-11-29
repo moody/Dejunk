@@ -1,8 +1,8 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
-local GetCoinTextureString = C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString or GetCoinTextureString
 local Items = Addon:GetModule("Items")
 local L = Addon:GetModule("Locale")
 local TickerManager = Addon:GetModule("TickerManager")
@@ -116,7 +116,7 @@ TickerManager:NewTicker(0, function()
     profitReady = false
     if numSold > 0 then
       local itemsSoldText = Colors.Yellow(L.ITEMS_SOLD:format(Colors.White(numSold)))
-      local profitText = Colors.Yellow(L.PROFIT:format(Colors.White(GetCoinTextureString(profit))))
+      local profitText = Colors.Yellow(L.PROFIT:format(Colors.White(B.Money:GetCoinText(profit))))
       Addon:Print(itemsSoldText .. Colors.Grey(" | ") .. profitText)
     end
   end
