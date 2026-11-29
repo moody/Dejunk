@@ -38,10 +38,9 @@ local function setupContext()
   local BagItemsCacheSpy = Mocks:CreateSpy(BagItemsCache)
   BagItemsCacheSpy:Stub("WhenSettled"):Invokes(function(_, _, callback) callback(true) end)
 
-  local MerchantFrame = {}
-  local MerchantFrameSpy = Mocks:CreateSpy(MerchantFrame)
-  MerchantFrameSpy:Stub("IsShown"):Returns(true)
-  Context:SetGlobal("MerchantFrame", MerchantFrame)
+  Game.Blizzard.Merchant = {}
+  local MerchantSpy = Mocks:CreateSpy(Game.Blizzard.Merchant)
+  MerchantSpy:Stub("IsOpen"):Returns(true)
 
   -- What `Seller` calls to sell an item.
   local ContainerSpy = Mocks:CreateSpy(Game.Blizzard.Container)
@@ -99,8 +98,8 @@ local function setupContext()
     --- Stubs `JunkItemsCache:GetSellableJunkItems()`, which returns the lowest price first.
     JunkItemsCacheSpy = JunkItemsCacheSpy,
 
-    --- Stubs whether the merchant window is shown.
-    MerchantFrameSpy = MerchantFrameSpy,
+    --- Stubs whether the merchant frame is open.
+    MerchantSpy = MerchantSpy,
 
     --- Stubs the global state, which holds the Safe Sell option.
     StateManagerSpy = StateManagerSpy
@@ -370,12 +369,12 @@ end
 -- Tests - Seller:Start() guards
 -- ============================================================================
 
--- Test: prints a message instead of starting when the merchant window is not shown.
+-- Test: prints a message instead of starting when the merchant frame is not shown.
 do
   local Seller, Game, spies = setupContext()
   local item = { bag = 0, slot = 1 }
   spies.JunkItemsCacheSpy:GetStub("GetSellableJunkItems"):Returns({ item })
-  spies.MerchantFrameSpy:GetStub("IsShown"):Returns(false)
+  spies.MerchantSpy:GetStub("IsOpen"):Returns(false)
   local Print = spies.AddonSpy:GetStub("Print")
 
   local started = 0
@@ -460,7 +459,7 @@ end
 -- Tests - Seller:Stop() triggers
 -- ============================================================================
 
--- Test: stops the run when the merchant window closes.
+-- Test: stops the run when the merchant frame closes.
 do
   local Seller, Game, spies = setupContext()
   local first = { bag = 0, slot = 1 }
@@ -529,7 +528,7 @@ do
   assert(#spies.ContainerSpy.calls == 2)
 end
 
--- Test: stops the run when the merchant window is not shown at the next sale.
+-- Test: stops the run when the merchant frame is not shown at the next sale.
 do
   local Seller, Game, spies = setupContext()
   local first = { bag = 0, slot = 1 }
@@ -544,7 +543,7 @@ do
   advanceSales(Game, 1)
   assert(#spies.ContainerSpy.calls == 1)
 
-  spies.MerchantFrameSpy:GetStub("IsShown"):Returns(false)
+  spies.MerchantSpy:GetStub("IsOpen"):Returns(false)
   advanceSales(Game, 1)
 
   assert(#spies.ContainerSpy.calls == 1)
@@ -556,7 +555,7 @@ end
 -- Tests - Seller MerchantShow
 -- ============================================================================
 
--- Test: with Auto Sell on, starts selling once the delay after the merchant window opens has passed.
+-- Test: with Auto Sell on, starts selling once the delay after the merchant frame opens has passed.
 do
   local Seller, Game, spies = setupContext()
   spies.StateManagerSpy:GetStub("GetProfileState"):Returns({ settings = { autoRepair = false, autoSell = true } })
@@ -670,10 +669,10 @@ do
   assert(attempts[1].reason == nil)
 end
 
--- Test: prints a message instead of selling when the merchant window is not shown.
+-- Test: prints a message instead of selling when the merchant frame is not shown.
 do
   local Seller, Game, spies = setupContext()
-  spies.MerchantFrameSpy:GetStub("IsShown"):Returns(false)
+  spies.MerchantSpy:GetStub("IsOpen"):Returns(false)
   local item = { bag = 2, slot = 5 }
 
   local attempted = 0
@@ -790,7 +789,7 @@ do
   assert(not Seller:IsBusy())
 end
 
--- Test: ends the run without a message when the merchant window is not shown after the wait.
+-- Test: ends the run without a message when the merchant frame is not shown after the wait.
 do
   local Seller, Game, spies = setupContext()
   local item = { bag = 0, slot = 1 }
@@ -801,7 +800,7 @@ do
   Game.EventManager:On(Game.E.SellerStarted, function() started = started + 1 end)
 
   Seller:Start()
-  spies.MerchantFrameSpy:GetStub("IsShown"):Returns(false)
+  spies.MerchantSpy:GetStub("IsOpen"):Returns(false)
   callWaiter(WhenSettled, 1)
 
   assert(#GetSellableJunkItems.calls == 0)

@@ -59,7 +59,7 @@ local function refreshComponents()
     Components.StartSellingButton:GetFrame():FireEvent("ENABLED", false)
     Components.DestroyNextItemButton:GetFrame():FireEvent("ENABLED", false)
   else
-    local canSell = Addon:IsAtMerchant() and JunkItemsCache:GetNextSellableJunkItem() ~= nil
+    local canSell = B.Merchant:IsOpen() and JunkItemsCache:GetNextSellableJunkItem() ~= nil
     local canDestroy = JunkItemsCache:GetNextDestroyableJunkItem() ~= nil
     Components.StartSellingButton:GetFrame():FireEvent("ENABLED", canSell)
     Components.DestroyNextItemButton:GetFrame():FireEvent("ENABLED", canDestroy)
@@ -155,7 +155,7 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
     {
       icon = Addon:GetAsset("coins-icon"),
       highlightColor = Colors.Yellow,
-      isActive = function(item) return Addon:IsAtMerchant() and getCannotSellReason(item) == nil end,
+      isActive = function(item) return B.Merchant:IsOpen() and getCannotSellReason(item) == nil end,
       onClick = function(item) Seller:HandleItem(item) end,
       onUpdateTooltip = function(item, tooltip)
         local cannotSellReason = getCannotSellReason(item)
@@ -165,7 +165,7 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
         tooltip:SetText(L.SELL)
         if not Items:IsItemSellable(item) then
           tooltip:AddLine(Colors.Grey(L.CANNOT_SELL_THIS_ITEM))
-        elseif not Addon:IsAtMerchant() then
+        elseif not B.Merchant:IsOpen() then
           tooltip:AddLine(Colors.Grey(L.CANNOT_SELL_WITHOUT_MERCHANT))
         elseif cannotSellReason then
           tooltip:AddLine(Colors.Grey(L.CANNOT_SELL_THIS_ITEM_NOW))
@@ -293,7 +293,7 @@ end
 -- ============================================================================
 
 Addon:GetModule("TickerManager"):NewTicker(1 / 30, function()
-  if not (Addon:IsAtMerchant() and StateManager:GetGlobalState().autoJunkFrame) then
+  if not (B.Merchant:IsOpen() and StateManager:GetGlobalState().autoJunkFrame) then
     wasAutoShown = false
     return
   end

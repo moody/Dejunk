@@ -26,7 +26,7 @@ local Seller = Addon:GetModule("Seller")
 --- @type integer
 Seller.SAFE_SELL_LIMIT = 12
 
---- The seconds after the merchant window opens before Auto Repair and Auto Sell run.
+--- The seconds after the merchant frame opens before Auto Repair and Auto Sell run.
 --- @type number
 Seller.ON_MERCHANT_SHOW_DELAY = 0.1
 
@@ -213,7 +213,7 @@ function RunState:Sell(onWaitEnded)
     self.phase = RunPhases.SELLING
     self.numBatchAttempts = 0
     self.ticker = TickerManager:NewTicker(Addon:GetLatency(), function()
-      if not Addon:IsAtMerchant() or self:IsSafeSellLimitReached() then
+      if not B.Merchant:IsOpen() or self:IsSafeSellLimitReached() then
         return Seller:Stop()
       end
 
@@ -261,11 +261,11 @@ end
 -- ============================================================================
 
 --- Called when the wait for the cache ends, settled or timed out. Sells the next batch, or ends the run if the
---- merchant window is closed or there are no items.
+--- merchant frame is closed or there are no items.
 --- @param auto? boolean Whether Auto Sell started the run.
 local function onWaitEnded(auto)
   -- End the run if the merchant closed while waiting.
-  if not Addon:IsAtMerchant() then return Seller:Stop() end
+  if not B.Merchant:IsOpen() then return Seller:Stop() end
 
   local hasStarted = RunState:HasStarted()
   if RunState:Sell(onWaitEnded) then
@@ -289,7 +289,7 @@ function Seller:Start(auto)
   -- Do not start if busy.
   if Addon:IsBusy() then return end
   -- Do not start without merchant.
-  if not Addon:IsAtMerchant() then
+  if not B.Merchant:IsOpen() then
     return Addon:Print(L.CANNOT_SELL_WITHOUT_MERCHANT)
   end
 
@@ -309,7 +309,7 @@ end
 function Seller:HandleItem(item)
   if Addon:IsBusy() then return end
 
-  if not Addon:IsAtMerchant() then
+  if not B.Merchant:IsOpen() then
     return Addon:Print(L.CANNOT_SELL_WITHOUT_MERCHANT)
   end
 

@@ -197,6 +197,16 @@ B.FontObjects = {
 }
 
 -- =============================================================================
+-- Blizzard - Frames
+-- =============================================================================
+
+--- The game's own frames.
+B.Frames = {
+  --- The merchant frame.
+  Merchant = MerchantFrame or throw("MerchantFrame"),
+}
+
+-- =============================================================================
 -- Blizzard - Bindings
 -- =============================================================================
 
@@ -447,6 +457,19 @@ end
 --- @return boolean
 function B.Keys:IsShiftDown()
   return IsShiftKeyDown()
+end
+
+-- =============================================================================
+-- Blizzard - Merchant
+-- =============================================================================
+
+--- Game functions for merchants.
+B.Merchant = {}
+
+--- Returns `true` if the merchant frame is shown.
+--- @return boolean
+function B.Merchant:IsOpen()
+  return B.Frames.Merchant:IsShown()
 end
 
 -- =============================================================================

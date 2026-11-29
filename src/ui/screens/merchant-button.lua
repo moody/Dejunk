@@ -28,7 +28,7 @@ local rootComponent = Addon.Waffle:Flex({
     --- @class MerchantButtonWidget : ButtonWidget
     local frame = Widgets:Button({
       name = ADDON_NAME .. "_MerchantButton",
-      parent = _G.MerchantFrame,
+      parent = B.Frames.Merchant,
       labelText = JunkItemsCache:GetNumJunkItemsText(),
       labelColor = Colors.Blue,
       enableClickHandling = true,
@@ -149,7 +149,7 @@ rootComponent:Layout()
 
 -- Update visibility and components.
 TickerManager:NewTicker(1 / 30, function()
-  local show = Addon:IsAtMerchant() and StateManager:GetGlobalState().merchantButton
+  local show = B.Merchant:IsOpen() and StateManager:GetGlobalState().merchantButton
   rootComponent:SetVisibility(show and "VISIBLE" or "GONE")
 
   if show then

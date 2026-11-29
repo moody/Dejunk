@@ -4,6 +4,7 @@ local Harness = require("test/harness")
 local Matchers = require("test/matchers")
 
 local Context = Harness:NewContext()
+Context:SetModule("Blizzard", { Frames = { Merchant = { GetName = function() return "MerchantFrame" end } } })
 Context:Load("src/store/default-states.lua")
 Context:Load("src/store/migrations.lua")
 

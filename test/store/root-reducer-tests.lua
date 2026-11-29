@@ -5,6 +5,7 @@ local Matchers = require("test/matchers")
 local TableUtils = require("test/table-utils")
 
 local Context = Harness:NewContext()
+Context:SetModule("Blizzard", { Frames = { Merchant = { GetName = function() return "MerchantFrame" end } } })
 Context:Load("src/store/action-types.lua")
 Context:Load("src/store/action-creators.lua")
 Context:Load("src/store/default-states.lua")

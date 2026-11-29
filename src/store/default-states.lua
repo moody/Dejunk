@@ -1,4 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local L = Addon:GetModule("Locale")
 
 --- @class DefaultStates
@@ -129,7 +130,7 @@ DefaultStates.Global = {
     junkFrame = { point = "CENTER", relativePoint = "CENTER", offsetX = 0, offsetY = 50 },
     lootableFrame = { point = "CENTER", relativePoint = "CENTER", offsetX = 0, offsetY = 50 },
     transportFrame = { point = "CENTER", relativePoint = "CENTER", offsetX = 0, offsetY = 50 },
-    merchantButton = { point = "TOPLEFT", relativeTo = "MerchantFrame", relativePoint = "TOPLEFT", offsetX = 60, offsetY = -28 },
+    merchantButton = { point = "TOPLEFT", relativeTo = B.Frames.Merchant:GetName(), relativePoint = "TOPLEFT", offsetX = 60, offsetY = -28 },
     expendableItemsFrame = { point = "CENTER", relativePoint = "CENTER", offsetX = 0, offsetY = 50 }
   }
 }
