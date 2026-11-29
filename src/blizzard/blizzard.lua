@@ -620,6 +620,41 @@ function B.Item:IsCosmetic(itemInfo)
 end
 
 -- =============================================================================
+-- Blizzard - ItemClass
+-- =============================================================================
+
+--- Game functions for item classes.
+B.ItemClass = {}
+
+--- Returns `true` if the class is battle pets. Always `false` on clients without them.
+--- @param classId integer
+--- @return boolean
+function B.ItemClass:IsBattlePet(classId)
+  return Enum.ItemClass.Battlepet ~= nil and classId == Enum.ItemClass.Battlepet
+end
+
+--- Returns `true` if the class is quest items.
+--- @param classId integer
+--- @return boolean
+function B.ItemClass:IsQuest(classId)
+  return classId == Enum.ItemClass.Questitem
+end
+
+--- Returns `true` if the class is trade goods.
+--- @param classId integer
+--- @return boolean
+function B.ItemClass:IsTradeGood(classId)
+  return classId == Enum.ItemClass.Tradegoods
+end
+
+--- Returns `true` if the class is consumables.
+--- @param classId integer
+--- @return boolean
+function B.ItemClass:IsConsumable(classId)
+  return classId == Enum.ItemClass.Consumable
+end
+
+-- =============================================================================
 -- Blizzard - ItemSubclass
 -- =============================================================================
 
@@ -710,6 +745,15 @@ end
 function B.ItemSubclass:GetName(classId, subclassId)
   local name = GetItemSubClassInfo(classId, subclassId)
   return name
+end
+
+--- Returns `true` for the artifact relic subclass of gems. Always `false` on clients without it.
+--- @param classId integer
+--- @param subclassId integer
+--- @return boolean
+function B.ItemSubclass:IsArtifactRelic(classId, subclassId)
+  local artifactRelic = Enum.ItemGemSubclass and Enum.ItemGemSubclass.Artifactrelic
+  return artifactRelic ~= nil and classId == Enum.ItemClass.Gem and subclassId == artifactRelic
 end
 
 do

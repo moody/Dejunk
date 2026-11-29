@@ -98,7 +98,7 @@ end
 --- @param item BagItem
 --- @return boolean
 function Items:IsItemDestroyable(item)
-  if B.Game.IS_RETAIL and item.classId == Enum.ItemClass.Battlepet then
+  if B.ItemClass:IsBattlePet(item.classId) then
     return false
   end
 
@@ -169,12 +169,12 @@ end
 --- @param item BagItem
 --- @return boolean
 function Items:IsItemQuestItem(item)
-  return item.classId == Enum.ItemClass.Questitem
+  return B.ItemClass:IsQuest(item.classId)
 end
 
 --- Returns `true` if the given `item` is an artifact relic.
 --- @param item BagItem
 --- @return boolean
 function Items:IsItemArtifactRelic(item)
-  return item.classId == Enum.ItemClass.Gem and item.subclassId == Enum.ItemGemSubclass.Artifactrelic
+  return B.ItemSubclass:IsArtifactRelic(item.classId, item.subclassId)
 end

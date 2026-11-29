@@ -69,8 +69,8 @@ end
 --- @return boolean
 function Selection:IsTypeSelected(item, types)
   if Items:IsItemEquipment(item) then return types.equipment end
-  if item.classId == Enum.ItemClass.Tradegoods then return types.tradeGoods end
-  if item.classId == Enum.ItemClass.Consumable then return types.consumables end
+  if B.ItemClass:IsTradeGood(item.classId) then return types.tradeGoods end
+  if B.ItemClass:IsConsumable(item.classId) then return types.consumables end
   return types.other
 end
 
