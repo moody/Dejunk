@@ -48,6 +48,7 @@ local GetCursorInfo = GetCursorInfo or throw("GetCursorInfo")
 
 -- Item.
 local GetItemInfo = C_Item.GetItemInfo or GetItemInfo or throw("GetItemInfo")
+local GetItemInfoInstant = C_Item.GetItemInfoInstant or GetItemInfoInstant or throw("GetItemInfoInstant")
 
 -- Keys.
 local IsAltKeyDown = IsAltKeyDown or throw("IsAltKeyDown")
@@ -430,16 +431,44 @@ B.Item = {}
 
 --- Returns the name, base item level, inventory type, price, class ID, and subclass ID of an item, or `nil` until it
 --- is cached.
---- @param item string | number Item ID, link, or name.
+--- @param itemInfo string | number Item ID, link, or name.
 --- @return string? name
 --- @return number? baseItemLevel
 --- @return string? invType
 --- @return number? price Of one item, in copper.
 --- @return number? classId
 --- @return number? subclassId
-function B.Item:GetInfo(item)
-  local name, _, _, baseItemLevel, _, _, _, _, invType, _, price, classId, subclassId = GetItemInfo(item)
+function B.Item:GetInfo(itemInfo)
+  local name, _, _, baseItemLevel, _, _, _, _, invType, _, price, classId, subclassId = GetItemInfo(itemInfo)
   return name, baseItemLevel, invType, price, classId, subclassId
+end
+
+--- Returns the name, link, quality, texture, price, and class ID of an item, or `nil` until it is cached.
+--- @param itemInfo string | number Item ID, link, or name.
+--- @return string? name
+--- @return string? link
+--- @return number? quality
+--- @return number? texture
+--- @return number? price Of one item, in copper.
+--- @return number? classId
+function B.Item:GetBasicInfo(itemInfo)
+  local name, link, quality, _, _, _, _, _, _, texture, price, classId = GetItemInfo(itemInfo)
+  return name, link, quality, texture, price, classId
+end
+
+--- Returns the link of an item, or `nil` until it is cached.
+--- @param itemInfo string | number Item ID, link, or name.
+--- @return string? link
+function B.Item:GetLink(itemInfo)
+  local _, link = GetItemInfo(itemInfo)
+  return link
+end
+
+--- Returns `true` if the item exists, even if it is not cached yet.
+--- @param itemInfo string | number Item ID, link, or name.
+--- @return boolean
+function B.Item:Exists(itemInfo)
+  return GetItemInfoInstant(itemInfo) ~= nil
 end
 
 -- =============================================================================
