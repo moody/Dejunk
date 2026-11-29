@@ -20,9 +20,6 @@ local SALE_SECONDS = 0.2
 --- @return SellerTestSpies spies
 local function setupContext()
   local Context = Harness:NewContext()
-  Context.Addon.IS_VANILLA = false
-  Context.Addon.IS_TBC = false
-
   local Game = TestGame:New(Context)
 
   -- The `Addon` helpers that `Seller` calls.

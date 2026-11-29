@@ -39,7 +39,7 @@ local FIRST_FILTER_NAME = ORDERED_FILTER_NAMES[1]
 local LAST_FILTER_NAME = ORDERED_FILTER_NAMES[#ORDERED_FILTER_NAMES]
 
 --- @class TestJunkFilterOptions
---- @field addon? table Fields set on the addon, such as `IS_RETAIL`. The game version flags are `false` otherwise.
+--- @field game? table The game version flags that are `true`, such as `IS_RETAIL`. The others are `false`.
 
 --- Returns `JunkFilter` and the spies of its mocks, from a new context where the modules it uses are mocks.
 --- A test changes what a method returns with `GetStub()`.
@@ -50,14 +50,17 @@ local function setupContext(options)
   options = options or {}
 
   local Context = Harness:NewContext()
-  Context.Addon.IS_RETAIL = false
-  Context.Addon.IS_VANILLA = false
-  Context.Addon.IS_TBC = false
-  Context.Addon.IS_WRATH = false
-  Context.Addon.IS_CATA = false
-  Context.Addon.IS_MISTS = false
-  Context.Addon.IS_FOREVER = false
-  for key, value in pairs(options.addon or {}) do Context.Addon[key] = value end
+  local Game = {
+    IS_RETAIL = false,
+    IS_VANILLA = false,
+    IS_TBC = false,
+    IS_WRATH = false,
+    IS_CATA = false,
+    IS_MISTS = false,
+    IS_FOREVER = false
+  }
+  for key, value in pairs(options.game or {}) do Game[key] = value end
+  Context:SetModule("Blizzard", { Game = Game })
 
   local ItemFilters = { JUNK = JUNK, NOT_JUNK = NOT_JUNK, PASS = PASS }
   local ItemFiltersSpy = Mocks:CreateSpy(ItemFilters)
@@ -119,7 +122,7 @@ end
 
 -- Test: calls the filters in order with the item and the state of each option.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
 
   local item = { id = 1 }
   JunkFilter:GetResult(item, "SELL")
@@ -143,7 +146,7 @@ end
 
 -- Test: passes the destroy filter type to the scoped filters.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
   local ExcludeAboveItemLevel = spies.ItemFiltersSpy:GetStub("ExcludeAboveItemLevel")
   local ExcludeAbovePrice = spies.ItemFiltersSpy:GetStub("ExcludeAbovePrice")
   local ExcludeByEquipmentType = spies.ItemFiltersSpy:GetStub("ExcludeByEquipmentType")
@@ -176,7 +179,7 @@ end
 
 -- Test: skips the equipment sets filter on Classic Era.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_VANILLA = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_VANILLA = true } })
   local ExcludeEquipmentSets = spies.ItemFiltersSpy:GetStub("ExcludeEquipmentSets")
 
   JunkFilter:GetResult({}, "SELL")
@@ -186,7 +189,7 @@ end
 
 -- Test: skips the equipment sets filter on TBC Classic.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_TBC = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_TBC = true } })
   local ExcludeEquipmentSets = spies.ItemFiltersSpy:GetStub("ExcludeEquipmentSets")
 
   JunkFilter:GetResult({}, "SELL")
@@ -196,7 +199,7 @@ end
 
 -- Test: skips the warband equipment and artifact relics filters when the client is not Retail.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = false } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = false } })
   local ExcludeWarbandEquipment = spies.ItemFiltersSpy:GetStub("ExcludeWarbandEquipment")
   local IncludeArtifactRelics = spies.ItemFiltersSpy:GetStub("IncludeArtifactRelics")
 
@@ -222,7 +225,7 @@ end
 
 -- Test: each filter's JUNK result is returned with its reason, without calling the filters after it.
 for index, name in ipairs(ORDERED_FILTER_NAMES) do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
   spies.ItemFiltersSpy:GetStub(name):Returns(JUNK, "junk reason")
 
   local result, reason = JunkFilter:GetResult({}, "SELL")
@@ -237,7 +240,7 @@ end
 
 -- Test: each filter's NOT_JUNK result is returned with its reason, without calling the filters after it.
 for index, name in ipairs(ORDERED_FILTER_NAMES) do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
   spies.ItemFiltersSpy:GetStub(name):Returns(NOT_JUNK, "not junk reason")
 
   local result, reason = JunkFilter:GetResult({}, "SELL")
@@ -294,7 +297,7 @@ end
 
 -- Test: for destroying, returns JUNK with the filter's reason for an item that cannot be sold.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
   spies.ItemsSpy:GetStub("IsItemSellable"):Returns(false)
   spies.ItemFiltersSpy:GetStub(LAST_FILTER_NAME):Returns(JUNK, "junk reason")
 
@@ -310,7 +313,7 @@ end
 
 -- Test: returns true with the reason when the result is JUNK.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
   spies.ItemFiltersSpy:GetStub(LAST_FILTER_NAME):Returns(JUNK, "junk reason")
 
   local isJunk, reason = JunkFilter:IsJunkItem({}, "SELL")
@@ -321,7 +324,7 @@ end
 
 -- Test: returns false with the reason when the result is NOT_JUNK.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
   spies.ItemFiltersSpy:GetStub(LAST_FILTER_NAME):Returns(NOT_JUNK, "not junk reason")
 
   local isJunk, reason = JunkFilter:IsJunkItem({}, "SELL")
@@ -346,7 +349,7 @@ end
 
 -- Test: with no filter type, calls every filter twice, once for selling and once for destroying.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
 
   JunkFilter:IsJunkItem({})
 
@@ -357,7 +360,7 @@ end
 
 -- Test: for destroying, calls every filter once.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
 
   JunkFilter:IsJunkItem({}, "DESTROY")
 
@@ -380,7 +383,7 @@ end
 
 -- Test: with no filter type, only the destroying pass runs when the item cannot be sold.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
   spies.ItemsSpy:GetStub("IsItemSellable"):Returns(false)
   spies.ItemFiltersSpy:GetStub(LAST_FILTER_NAME):Returns(JUNK, "junk reason")
 
@@ -395,7 +398,7 @@ end
 
 -- Test: with no filter type, only the selling pass runs when the item cannot be destroyed.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
   spies.ItemsSpy:GetStub("IsItemDestroyable"):Returns(false)
   spies.ItemFiltersSpy:GetStub(LAST_FILTER_NAME):Returns(NOT_JUNK, "not junk reason")
 
@@ -414,7 +417,7 @@ end
 
 -- Test: IsSellableJunkItem returns junk for an item that can be sold.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
   spies.ItemsSpy:GetStub("IsItemDestroyable"):Returns(false)
   spies.ItemFiltersSpy:GetStub(LAST_FILTER_NAME):Returns(JUNK, "junk reason")
 
@@ -426,7 +429,7 @@ end
 
 -- Test: IsSellableJunkItem returns false for an item that cannot be sold, even if it can be destroyed.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
   spies.ItemsSpy:GetStub("IsItemSellable"):Returns(false)
   spies.ItemFiltersSpy:GetStub(LAST_FILTER_NAME):Returns(JUNK, "junk reason")
 
@@ -438,7 +441,7 @@ end
 
 -- Test: IsSellableJunkItem returns false with the block reason for a blocked junk item.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
   spies.ItemFiltersSpy:GetStub(LAST_FILTER_NAME):Returns(JUNK, "junk reason")
   spies.ItemsSpy:GetStub("IsItemRefundable"):Returns(true)
 
@@ -450,7 +453,7 @@ end
 
 -- Test: IsSellableJunkItem does not look for a block unless the item is junk.
 do
-  local JunkFilter, spies = setupContext({ addon = { IS_RETAIL = true } })
+  local JunkFilter, spies = setupContext({ game = { IS_RETAIL = true } })
   JunkFilter:IsSellableJunkItem({})
   assert(#spies.ItemsSpy:GetStub("IsItemRefundable").calls == 0)
 end

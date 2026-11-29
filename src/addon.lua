@@ -10,13 +10,6 @@ local Addon = select(2, ...)
 -- ============================================================================
 
 Addon.VERSION = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version")
-Addon.IS_RETAIL = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
-Addon.IS_VANILLA = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
-Addon.IS_TBC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
-Addon.IS_WRATH = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
-Addon.IS_CATA = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
-Addon.IS_MISTS = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
-Addon.IS_FOREVER = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 
 --@debug@
 Addon.IS_DEBUG = false
@@ -30,7 +23,7 @@ Addon.IS_DEBUG = false
 --- there is not guaranteed to be unique.
 --- @return string
 function Addon:GetCharacterKey()
-  if Addon.IS_FOREVER then return GetUnitName("player") end
+  if Addon:GetModule("Blizzard").Game.IS_FOREVER then return GetUnitName("player") end
   return ("%s-%s"):format(UnitName("player"), GetNormalizedRealmName())
 end
 

@@ -1,4 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local ItemFilters = Addon:GetModule("ItemFilters")
 local Items = Addon:GetModule("Items")
 local L = Addon:GetModule("Locale")
@@ -79,7 +80,7 @@ function JunkFilter:GetResult(item, filterType)
   end
 
   -- Exclude equipment sets.
-  if not (Addon.IS_VANILLA or Addon.IS_TBC) then
+  if not (B.Game.IS_VANILLA or B.Game.IS_TBC) then
     result, reason = ItemFilters:ExcludeEquipmentSets(item, profileSettings.excludeEquipmentSets, filterType)
     if result ~= ItemFilters.PASS then
       return result, reason
@@ -93,7 +94,7 @@ function JunkFilter:GetResult(item, filterType)
   end
 
   -- Exclude warband equipment.
-  if Addon.IS_RETAIL then
+  if B.Game.IS_RETAIL then
     result, reason = ItemFilters:ExcludeWarbandEquipment(item, profileSettings.excludeWarbandEquipment, filterType)
     if result ~= ItemFilters.PASS then
       return result, reason
@@ -137,7 +138,7 @@ function JunkFilter:GetResult(item, filterType)
   end
 
   -- Include artifact relics.
-  if Addon.IS_RETAIL then
+  if B.Game.IS_RETAIL then
     result, reason = ItemFilters:IncludeArtifactRelics(item, profileSettings.includeArtifactRelics, filterType)
     if result ~= ItemFilters.PASS then
       return result, reason

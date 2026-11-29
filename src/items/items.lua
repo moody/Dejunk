@@ -98,7 +98,7 @@ end
 --- @param item BagItem
 --- @return boolean
 function Items:IsItemDestroyable(item)
-  if Addon.IS_RETAIL and item.classId == Enum.ItemClass.Battlepet then
+  if B.Game.IS_RETAIL and item.classId == Enum.ItemClass.Battlepet then
     return false
   end
 
@@ -161,7 +161,7 @@ end
 --- @param item BagItem
 --- @return boolean
 function Items:IsItemWarbandEquipment(item)
-  if not (Addon.IS_RETAIL and self:IsItemEquipment(item)) then return false end
+  if not (B.Game.IS_RETAIL and self:IsItemEquipment(item)) then return false end
   return B.Container:IsItemWarbandEquipment(item.bag, item.slot)
 end
 

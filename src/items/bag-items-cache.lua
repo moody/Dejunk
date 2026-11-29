@@ -112,7 +112,7 @@ end
 
 --- Refreshes `equipmentSetSlots`. Does nothing on Vanilla and TBC, which have no equipment sets.
 local function refreshEquipmentSetSlots()
-  if Addon.IS_VANILLA or Addon.IS_TBC then return end
+  if B.Game.IS_VANILLA or B.Game.IS_TBC then return end
   for k in pairs(equipmentSetSlots) do equipmentSetSlots[k] = nil end
   B.EquipmentSet:ForEachBagSlot(setEquipmentSetSlot)
 end

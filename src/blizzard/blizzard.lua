@@ -59,6 +59,9 @@ local ITEM_INVENTORY_BAG_BIT_OFFSET = ITEM_INVENTORY_BAG_BIT_OFFSET
 local ITEM_INVENTORY_LOCATION_BAGS = ITEM_INVENTORY_LOCATION_BAGS
 local ITEM_INVENTORY_LOCATION_PLAYER = ITEM_INVENTORY_LOCATION_PLAYER
 
+-- Game.
+local WOW_PROJECT_ID = WOW_PROJECT_ID or throw("WOW_PROJECT_ID")
+
 -- Item.
 local C_Item = C_Item or throw("C_Item")
 local GetCurrentItemLevel = C_Item.GetCurrentItemLevel
@@ -235,6 +238,21 @@ B.Frames = {
 
   --- The frame that every other frame is a descendant of.
   UIParent = UIParent or throw("UIParent"),
+}
+
+-- =============================================================================
+-- Blizzard - Game
+-- =============================================================================
+
+--- The version of the game that is running. Only the flag for that version is true.
+B.Game = {
+  IS_RETAIL = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE,
+  IS_VANILLA = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC,
+  IS_TBC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC,
+  IS_WRATH = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC,
+  IS_CATA = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC,
+  IS_MISTS = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC,
+  IS_FOREVER = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
 }
 
 -- =============================================================================

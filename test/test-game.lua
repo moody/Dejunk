@@ -41,6 +41,17 @@ function TestGame:New(context)
   -- `Blizzard`, reading from `game.slots`.
   local Blizzard = { Container = {}, EquipmentSet = {}, Item = {}, Utils = {} }
 
+  -- The game is Retail: only `IS_RETAIL` is true.
+  Blizzard.Game = {
+    IS_RETAIL = true,
+    IS_VANILLA = false,
+    IS_TBC = false,
+    IS_WRATH = false,
+    IS_CATA = false,
+    IS_MISTS = false,
+    IS_FOREVER = false
+  }
+
   local ContainerSpy = Mocks:CreateSpy(Blizzard.Container)
 
   ContainerSpy:Stub("IterateSlots"):Invokes(function()
@@ -76,9 +87,6 @@ function TestGame:New(context)
   end)
   local UtilsSpy = Mocks:CreateSpy(Blizzard.Utils)
   UtilsSpy:Stub("GetTime"):Invokes(function() return game.time end)
-
-  context.Addon.IS_VANILLA = false
-  context.Addon.IS_TBC = false
 
   context:SetModule("Blizzard", Blizzard)
 

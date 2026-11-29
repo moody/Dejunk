@@ -1,5 +1,6 @@
 local Addon = select(2, ...) ---@type Addon
 local ActionCreators = Addon:GetModule("ActionCreators")
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
@@ -59,7 +60,7 @@ function MainWindowOptions:CreateProfileOptionsPanel()
   local include = OptionsBuilder:AddGroup(container, L.INCLUDE)
 
   -- Include artifact relics.
-  if Addon.IS_RETAIL then
+  if B.Game.IS_RETAIL then
     local function getState() return StateManager:GetProfileState().settings.includeArtifactRelics end
     local mergeAction = ActionCreators.Profile.mergeIncludeArtifactRelics
 
@@ -202,7 +203,7 @@ function MainWindowOptions:CreateProfileOptionsPanel()
   end
 
   -- Exclude equipment sets.
-  if not (Addon.IS_VANILLA or Addon.IS_TBC) then
+  if not (B.Game.IS_VANILLA or B.Game.IS_TBC) then
     local function getState() return StateManager:GetProfileState().settings.excludeEquipmentSets end
     local mergeAction = ActionCreators.Profile.mergeExcludeEquipmentSets
 
@@ -247,7 +248,7 @@ function MainWindowOptions:CreateProfileOptionsPanel()
   end
 
   -- Exclude warband equipment.
-  if Addon.IS_RETAIL then
+  if B.Game.IS_RETAIL then
     local function getState() return StateManager:GetProfileState().settings.excludeWarbandEquipment end
     local mergeAction = ActionCreators.Profile.mergeExcludeWarbandEquipment
 

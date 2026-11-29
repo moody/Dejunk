@@ -5,10 +5,10 @@ local B = Addon:GetModule("Blizzard")
 local EquipmentTypes = Addon:GetModule("EquipmentTypes")
 
 -- Libram, Idol, and Totem, until Cataclysm merged them into Relic.
-local HAS_CLASS_RELICS = Addon.IS_VANILLA or Addon.IS_TBC or Addon.IS_WRATH or Addon.IS_FOREVER
+local HAS_CLASS_RELICS = B.Game.IS_VANILLA or B.Game.IS_TBC or B.Game.IS_WRATH or B.Game.IS_FOREVER
 
 -- Thrown, until Mists of Pandaria removed it.
-local HAS_THROWN = HAS_CLASS_RELICS or Addon.IS_CATA
+local HAS_THROWN = HAS_CLASS_RELICS or B.Game.IS_CATA
 
 -- ============================================================================
 -- LuaCATS Annotations
@@ -39,8 +39,8 @@ local function getArmorSubclassIds()
     ids[#ids + 1] = Enum.ItemArmorSubclass.Totem
   end
 
-  if Addon.IS_WRATH then ids[#ids + 1] = Enum.ItemArmorSubclass.Sigil end
-  if Addon.IS_CATA then ids[#ids + 1] = Enum.ItemArmorSubclass.Relic end
+  if B.Game.IS_WRATH then ids[#ids + 1] = Enum.ItemArmorSubclass.Sigil end
+  if B.Game.IS_CATA then ids[#ids + 1] = Enum.ItemArmorSubclass.Relic end
 
   return ids
 end
@@ -56,7 +56,7 @@ local function getWeaponSubclassIds()
     Enum.ItemWeaponSubclass.Sword1H
   }
 
-  if Addon.IS_RETAIL then ids[#ids + 1] = Enum.ItemWeaponSubclass.Warglaive end
+  if B.Game.IS_RETAIL then ids[#ids + 1] = Enum.ItemWeaponSubclass.Warglaive end
 
   ids[#ids + 1] = Enum.ItemWeaponSubclass.Axe2H
   ids[#ids + 1] = Enum.ItemWeaponSubclass.Mace2H
