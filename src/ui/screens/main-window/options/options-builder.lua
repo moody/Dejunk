@@ -121,7 +121,7 @@ local function addPriceLine(self, getState, mergeAction)
     input:WhenFrameReady(function(frame)
       editBoxes[index] = frame
       frame:SetScript("OnTabPressed", function()
-        local step = IsShiftKeyDown() and -1 or 1
+        local step = B.Keys:IsShiftDown() and -1 or 1
         editBoxes[(index - 1 + step) % #PRICE_COINS + 1]:SetFocus()
       end)
     end)

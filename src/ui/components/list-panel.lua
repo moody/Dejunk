@@ -49,7 +49,7 @@ function ComponentFactory:ListPanel(options)
     end,
 
     onClick = function(button)
-      if button == "RightButton" and IsControlKeyDown() and IsAltKeyDown() then list:RemoveAll() end
+      if button == "RightButton" and B.Keys:IsControlDown() and B.Keys:IsAltDown() then list:RemoveAll() end
     end
   })
 
@@ -125,11 +125,11 @@ function ComponentFactory:ListPanel(options)
 
     onItemClick = function(item, button)
       if button == "RightButton" then
-        if IsShiftKeyDown() then
+        if B.Keys:IsShiftDown() then
           list:GetOpposite():Add(item.id)
-        elseif IsControlKeyDown() then
+        elseif B.Keys:IsControlDown() then
           list:GetSibling():GetOpposite():Add(item.id)
-        elseif IsAltKeyDown() then
+        elseif B.Keys:IsAltDown() then
           list:GetSibling():Add(item.id)
         else
           list:Remove(item.id)

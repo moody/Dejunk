@@ -131,8 +131,8 @@ Components.ItemsPanel = Components.Content:AttachComponent(ComponentFactory:Titl
   end,
 
   onClick = function(button)
-    if button == "RightButton" and IsControlKeyDown() and IsAltKeyDown() then
-      local list = IsShiftKeyDown() and Lists.GlobalExclusions or Lists.ProfileExclusions
+    if button == "RightButton" and B.Keys:IsControlDown() and B.Keys:IsAltDown() then
+      local list = B.Keys:IsShiftDown() and Lists.GlobalExclusions or Lists.ProfileExclusions
       for _, item in pairs(junkItems) do list:Add(item.id) end
     end
   end
@@ -184,7 +184,7 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
       icon = Addon:GetAsset("ban-icon"),
       highlightColor = Colors.Green,
       onClick = function(item)
-        local list = IsShiftKeyDown() and Lists.GlobalExclusions or Lists.ProfileExclusions
+        local list = B.Keys:IsShiftDown() and Lists.GlobalExclusions or Lists.ProfileExclusions
         list:Add(item.id)
       end,
       onUpdateTooltip = function(_, tooltip)
@@ -227,7 +227,7 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
   end,
 
   addItem = function(itemId)
-    local list = IsShiftKeyDown() and Lists.GlobalInclusions or Lists.ProfileInclusions
+    local list = B.Keys:IsShiftDown() and Lists.GlobalInclusions or Lists.ProfileInclusions
     list:Add(itemId)
   end
 }))

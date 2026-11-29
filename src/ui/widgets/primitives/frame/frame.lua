@@ -1,4 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local FrameWidgetEvents = Addon:GetModule("FrameWidgetEvents")
 local Tooltip = Addon:GetModule("Tooltip")
@@ -49,9 +50,9 @@ local ModifierTypes = {
 }
 
 local function getCurrentModifierValue()
-  local shift = IsShiftKeyDown() and ModifierValues.SHIFT or 0
-  local control = IsControlKeyDown() and ModifierValues.CONTROL or 0
-  local alt = IsLeftAltKeyDown() and ModifierValues.ALT or 0
+  local shift = B.Keys:IsShiftDown() and ModifierValues.SHIFT or 0
+  local control = B.Keys:IsControlDown() and ModifierValues.CONTROL or 0
+  local alt = B.Keys:IsAltDown() and ModifierValues.ALT or 0
   return shift + control + alt
 end
 

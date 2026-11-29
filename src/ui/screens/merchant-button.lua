@@ -37,7 +37,7 @@ local rootComponent = Addon.Waffle:Flex({
       onUpdateTooltip = function(this, tooltip)
         tooltip:SetOwner(this, "ANCHOR_RIGHT")
 
-        if IsAltKeyDown() then
+        if B.Keys:IsAltDown() then
           local item = JunkItemsCache:GetNextDestroyableJunkItem()
           if item then
             tooltip:SetBagItem(item.bag, item.slot)

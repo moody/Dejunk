@@ -46,6 +46,11 @@ local GetCursorInfo = GetCursorInfo or throw("GetCursorInfo")
 -- Item.
 local GetItemInfo = C_Item.GetItemInfo or GetItemInfo or throw("GetItemInfo")
 
+-- Keys.
+local IsAltKeyDown = IsAltKeyDown or throw("IsAltKeyDown")
+local IsControlKeyDown = IsControlKeyDown or throw("IsControlKeyDown")
+local IsShiftKeyDown = IsShiftKeyDown or throw("IsShiftKeyDown")
+
 -- Money.
 local GetCoinTextureString = (
   C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString or
@@ -380,6 +385,31 @@ B.Item = {}
 function B.Item:GetInfo(item)
   local name, _, _, baseItemLevel, _, _, _, _, invType, _, price, classId, subclassId = GetItemInfo(item)
   return name, baseItemLevel, invType, price, classId, subclassId
+end
+
+-- =============================================================================
+-- Blizzard - Keys
+-- =============================================================================
+
+--- Functions for the modifier keys.
+B.Keys = {}
+
+--- Returns `true` if either Alt key is held.
+--- @return boolean
+function B.Keys:IsAltDown()
+  return IsAltKeyDown()
+end
+
+--- Returns `true` if either Control key is held.
+--- @return boolean
+function B.Keys:IsControlDown()
+  return IsControlKeyDown()
+end
+
+--- Returns `true` if either Shift key is held.
+--- @return boolean
+function B.Keys:IsShiftDown()
+  return IsShiftKeyDown()
 end
 
 -- =============================================================================

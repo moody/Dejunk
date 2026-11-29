@@ -149,7 +149,7 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
       icon = Addon:GetAsset("ban-icon"),
       highlightColor = Colors.Green,
       onClick = function(item)
-        local list = IsShiftKeyDown() and Lists.GlobalExclusions or Lists.ProfileExclusions
+        local list = B.Keys:IsShiftDown() and Lists.GlobalExclusions or Lists.ProfileExclusions
         list:Add(item.id)
       end,
       onUpdateTooltip = function(_, tooltip)

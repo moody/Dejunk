@@ -34,7 +34,7 @@ end
 local function onUpdateTooltip(frame)
   Tooltip:ClearLines()
 
-  if IsAltKeyDown() then
+  if B.Keys:IsAltDown() then
     local item = JunkItemsCache:GetNextDestroyableJunkItem()
     if item then
       Tooltip:SetBagItem(item.bag, item.slot)
@@ -76,12 +76,12 @@ EventManager:Once(E.StoreCreated, function()
     icon = Addon:GetAsset("dejunk-icon"),
 
     OnClick = function(_, button)
-      if button == "LeftButton" and not IsAltKeyDown() then
+      if button == "LeftButton" and not B.Keys:IsAltDown() then
         Commands.options()
       end
 
       if button == "RightButton" then
-        if IsAltKeyDown() then Commands.destroy() else Commands.junk() end
+        if B.Keys:IsAltDown() then Commands.destroy() else Commands.junk() end
       end
     end,
 
