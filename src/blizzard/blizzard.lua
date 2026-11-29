@@ -549,6 +549,48 @@ function B.EquipmentSet:ForEachBagSlot(callback)
 end
 
 -- =============================================================================
+-- Blizzard - InventoryType
+-- =============================================================================
+
+--- Game functions for inventory types, the equipment slot an item goes in.
+B.InventoryType = {}
+
+--- Returns `true` if the inventory type is a ring.
+--- @param invType string
+--- @return boolean
+function B.InventoryType:IsFinger(invType)
+  return invType == "INVTYPE_FINGER"
+end
+
+--- Returns `true` if the inventory type is a necklace.
+--- @param invType string
+--- @return boolean
+function B.InventoryType:IsNeck(invType)
+  return invType == "INVTYPE_NECK"
+end
+
+--- Returns `true` if the inventory type is a trinket.
+--- @param invType string
+--- @return boolean
+function B.InventoryType:IsTrinket(invType)
+  return invType == "INVTYPE_TRINKET"
+end
+
+--- Returns `true` if the inventory type is an off-hand holdable.
+--- @param invType string
+--- @return boolean
+function B.InventoryType:IsHoldable(invType)
+  return invType == "INVTYPE_HOLDABLE"
+end
+
+--- Returns `true` if the inventory type is a cloak.
+--- @param invType string
+--- @return boolean
+function B.InventoryType:IsCloak(invType)
+  return invType == "INVTYPE_CLOAK"
+end
+
+-- =============================================================================
 -- Blizzard - Item
 -- =============================================================================
 

@@ -124,12 +124,17 @@ end
 
 -- Items:IsItemEquipment()
 do
-  local invTypeExceptions = {
-    ["INVTYPE_FINGER"] = true,
-    ["INVTYPE_NECK"] = true,
-    ["INVTYPE_TRINKET"] = true,
-    ["INVTYPE_HOLDABLE"] = true
-  }
+  --- Returns `true` for a ring, neck, trinket, or holdable. The game files these under Generic armor.
+  --- @param invType string
+  --- @return boolean
+  local function isJewelryOrHoldable(invType)
+    return (
+      B.InventoryType:IsFinger(invType) or
+      B.InventoryType:IsNeck(invType) or
+      B.InventoryType:IsTrinket(invType) or
+      B.InventoryType:IsHoldable(invType)
+    )
+  end
 
   --- Returns `true` if the given `item` is equipment.
   --- @param item BagItem
@@ -139,7 +144,7 @@ do
     if B.Item:IsCosmetic(item.link) then return false end
 
     if B.ItemClass:IsArmor(item.classId) then
-      if invTypeExceptions[item.invType] then return true end
+      if isJewelryOrHoldable(item.invType) then return true end
       return not (
         B.ItemSubclass:IsGeneric(item.classId, item.subclassId) or
         B.ItemSubclass:IsCosmeticArmor(item.classId, item.subclassId)

@@ -23,12 +23,16 @@ end
 --- The facts about an item that `Items:IsItemEquipment()` asks the game. Each one is `false` unless set.
 --- @class EquipmentFacts
 --- @field isEquippable? boolean
---- @field isCosmetic? boolean
+--- @field isCosmetic? boolean The item is flagged as cosmetic.
 --- @field isArmor? boolean
 --- @field isWeapon? boolean
---- @field isGeneric? boolean The subclass is Generic.
+--- @field isGeneric? boolean
 --- @field isCosmeticArmor? boolean The subclass is the Cosmetic armor subclass.
 --- @field isFishingPole? boolean
+--- @field isFinger? boolean
+--- @field isNeck? boolean
+--- @field isTrinket? boolean
+--- @field isHoldable? boolean
 
 --- Makes the fake `Blizzard` of the game answer the given facts about every item.
 --- @param Game TestGameInstance
@@ -48,6 +52,13 @@ local function stubEquipmentFacts(Game, facts)
   ItemSubclassSpy:Stub("IsGeneric"):Returns(facts.isGeneric == true)
   ItemSubclassSpy:Stub("IsCosmeticArmor"):Returns(facts.isCosmeticArmor == true)
   ItemSubclassSpy:Stub("IsFishingPole"):Returns(facts.isFishingPole == true)
+
+  Game.Blizzard.InventoryType = {}
+  local InventoryTypeSpy = Mocks:CreateSpy(Game.Blizzard.InventoryType)
+  InventoryTypeSpy:Stub("IsFinger"):Returns(facts.isFinger == true)
+  InventoryTypeSpy:Stub("IsNeck"):Returns(facts.isNeck == true)
+  InventoryTypeSpy:Stub("IsTrinket"):Returns(facts.isTrinket == true)
+  InventoryTypeSpy:Stub("IsHoldable"):Returns(facts.isHoldable == true)
 end
 
 -- ============================================================================
@@ -250,10 +261,13 @@ end
 
 -- Test: returns true for Generic armor that is a ring, neck, trinket, or holdable.
 do
-  local Items, Game = setupContext()
-  stubEquipmentFacts(Game, { isEquippable = true, isArmor = true, isGeneric = true })
-  for _, invType in ipairs({ "INVTYPE_FINGER", "INVTYPE_NECK", "INVTYPE_TRINKET", "INVTYPE_HOLDABLE" }) do
-    assert(Items:IsItemEquipment({ link = "LINK", invType = invType }) == true)
+  for _, invTypeFact in ipairs({ "isFinger", "isNeck", "isTrinket", "isHoldable" }) do
+    local Items, Game = setupContext()
+    local facts = { isEquippable = true, isArmor = true, isGeneric = true }
+    facts[invTypeFact] = true
+    stubEquipmentFacts(Game, facts)
+
+    assert(Items:IsItemEquipment({ link = "LINK" }) == true)
   end
 end
 

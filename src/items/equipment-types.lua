@@ -15,7 +15,7 @@ local EquipmentTypes = Addon:GetModule("EquipmentTypes")
 --- @param weapons table<integer, boolean> Selected weapon subclasses.
 --- @return boolean
 function EquipmentTypes:IsItemTypeSelected(item, armor, weapons)
-  if item.invType == "INVTYPE_CLOAK" then return false end
+  if B.InventoryType:IsCloak(item.invType) then return false end
   if B.ItemClass:IsArmor(item.classId) then return armor[item.subclassId] == true end
   if B.ItemClass:IsWeapon(item.classId) then return weapons[item.subclassId] == true end
   return false
