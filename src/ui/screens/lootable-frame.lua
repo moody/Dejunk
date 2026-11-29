@@ -1,5 +1,6 @@
 local Addon = select(2, ...) ---@type Addon
 local ActionCreators = Addon:GetModule("ActionCreators")
+local B = Addon:GetModule("Blizzard")
 local BagItemsCache = Addon:GetModule("BagItemsCache")
 local Colors = Addon:GetModule("Colors")
 local ComponentFactory = Addon:GetModule("ComponentFactory")
@@ -100,7 +101,7 @@ Components.ItemList = Components.LootablePanel:AttachComponent(ComponentFactory:
       if Addon:IsBusy() then return end
       if not Items:IsItemStillInBags(item) then return end
       if Items:IsItemLocked(item) then return end
-      C_Container.UseContainerItem(item.bag, item.slot)
+      B.Container:UseItem(item.bag, item.slot)
     end
   end,
 

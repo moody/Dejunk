@@ -81,7 +81,7 @@ end)
 --- @return boolean wasAttempted
 local function handleItem(item, attemptType, reason)
   if Items:IsItemStillInBags(item) and not Items:IsItemLocked(item) and not Items:IsItemRefundable(item) then
-    C_Container.UseContainerItem(item.bag, item.slot)
+    B.Container:UseItem(item.bag, item.slot)
 
     --- @type SellAttempt
     local attempt = { item = item, type = attemptType, reason = reason }
@@ -130,10 +130,10 @@ local RunState = {
   --- @type table<SlotKey, integer>
   attempted = {},
 
-  --- The calls to `UseContainerItem` this run, which count against the Safe Sell limit.
+  --- The calls to `B.Container:UseItem()` this run, which count against the Safe Sell limit.
   numAttempted = 0,
 
-  --- The calls to `UseContainerItem` since the last fetch. A batch with none ends the run.
+  --- The calls to `B.Container:UseItem()` since the last fetch. A batch with none ends the run.
   numBatchAttempts = 0,
 
   --- Runs one sale per tick, while selling.

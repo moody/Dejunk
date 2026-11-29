@@ -37,6 +37,7 @@ local GetContainerItemInfo = C_Container.GetContainerItemInfo or throw("C_Contai
 local GetContainerNumFreeSlots = C_Container.GetContainerNumFreeSlots or throw("C_Container.GetContainerNumFreeSlots")
 local GetContainerNumSlots = C_Container.GetContainerNumSlots or throw("C_Container.GetContainerNumSlots")
 local GetContainerItemPurchaseInfo = C_Container.GetContainerItemPurchaseInfo or throw("C_Container.GetContainerItemPurchaseInfo")
+local UseContainerItem = C_Container.UseContainerItem or throw("C_Container.UseContainerItem")
 local NUM_BAG_SLOTS = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or throw("NUM_BAG_SLOTS")
 
 -- Cursor.
@@ -345,6 +346,13 @@ end
 function B.Container:GetRefundSeconds(bag, slot)
   local purchaseInfo = GetContainerItemPurchaseInfo(bag, slot, false)
   return purchaseInfo and purchaseInfo.refundSeconds
+end
+
+--- Uses the item in the slot, as a right-click does.
+--- @param bag integer
+--- @param slot integer
+function B.Container:UseItem(bag, slot)
+  UseContainerItem(bag, slot)
 end
 
 -- =============================================================================
