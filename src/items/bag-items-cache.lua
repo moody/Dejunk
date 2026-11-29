@@ -1,7 +1,6 @@
 local Addon = select(2, ...) ---@type Addon
 local B = Addon:GetModule("Blizzard")
 local E = Addon:GetModule("Events")
-local EquipmentSetsCache = Addon:GetModule("EquipmentSetsCache")
 local EventManager = Addon:GetModule("EventManager")
 local TickerManager = Addon:GetModule("TickerManager")
 
@@ -37,6 +36,10 @@ local cache = {}
 --- The time to stop retrying each slot whose item data is not loaded, by slot key.
 --- @type table<SlotKey, number>
 local pending = {}
+
+--- The slot key of each bag slot that holds an equipment set item.
+--- @type table<SlotKey, true>
+local equipmentSetSlots = {}
 
 --- Increases whenever the cache changes.
 local version = 0
@@ -100,6 +103,20 @@ local function setCachedItem(bag, slot, item)
   cache[BagItemsCache:GetSlotKey(bag, slot)] = item
 end
 
+--- Adds the slot to `equipmentSetSlots`.
+--- @param bag integer
+--- @param slot integer
+local function setEquipmentSetSlot(bag, slot)
+  equipmentSetSlots[BagItemsCache:GetSlotKey(bag, slot)] = true
+end
+
+--- Refreshes `equipmentSetSlots`. Does nothing on Vanilla and TBC, which have no equipment sets.
+local function refreshEquipmentSetSlots()
+  if Addon.IS_VANILLA or Addon.IS_TBC then return end
+  for k in pairs(equipmentSetSlots) do equipmentSetSlots[k] = nil end
+  B.EquipmentSet:ForEachBagSlot(setEquipmentSetSlot)
+end
+
 --- Increases the version and fires the `BagsUpdated` event.
 --- @param noItemsPending boolean
 local function fireBagsUpdated(noItemsPending)
@@ -112,7 +129,7 @@ local function updateCache()
   isDirty = false
   burstStartTime = nil
 
-  EquipmentSetsCache:Refresh()
+  refreshEquipmentSetSlots()
 
   for k in pairs(cache) do cache[k] = nil end
   for k in pairs(pending) do pending[k] = nil end
@@ -296,7 +313,7 @@ function BagItemsCache:CreateItem(bag, slot)
   item.price = price
   item.classId = classId
   item.subclassId = subclassId
-  item.isEquipmentSet = EquipmentSetsCache:IsBagSlotCached(bag, slot)
+  item.isEquipmentSet = equipmentSetSlots[BagItemsCache:GetSlotKey(bag, slot)] == true
 
   return item
 end
@@ -316,7 +333,7 @@ do
     -- Refresh equipment sets once per frame.
     if now ~= lastRefreshTime then
       lastRefreshTime = now
-      EquipmentSetsCache:Refresh()
+      refreshEquipmentSetSlots()
     end
 
     return self:CreateItem(bag, slot)
