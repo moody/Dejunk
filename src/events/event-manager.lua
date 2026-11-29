@@ -1,4 +1,5 @@
 local _, Addon = ...
+local B = Addon:GetModule("Blizzard")
 local EventManager = Addon:GetModule("EventManager") ---@class EventManager
 
 -- ============================================================================
@@ -134,7 +135,7 @@ end
 -- ============================================================================
 
 --- Fires the game events it receives.
-local frame = CreateFrame("Frame")
+local frame = B.Utils:CreateFrame("Frame")
 
 frame:SetScript("OnEvent", function(_, event, ...)
   EventManager:Fire(event, ...)

@@ -16,7 +16,7 @@ local function loadEventManager()
   local eventFrame = Mocks:CreateFrame()
 
   local Context = Harness:NewContext()
-  Context:SetGlobal("CreateFrame", function() return eventFrame end)
+  Context:SetModule("Blizzard", { Utils = { CreateFrame = function() return eventFrame end } })
   Context:Load("src/events/events.lua")
   Context:Load("src/events/event-manager.lua")
 

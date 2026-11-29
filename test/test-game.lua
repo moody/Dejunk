@@ -67,7 +67,8 @@ function TestGame:New(context)
 
     return "Name", 10, "INVTYPE_HEAD", 100, 2, 1
   end)
-  Mocks:CreateSpy(Blizzard.Utils):Stub("GetTime"):Invokes(function() return game.time end)
+  local UtilsSpy = Mocks:CreateSpy(Blizzard.Utils)
+  UtilsSpy:Stub("GetTime"):Invokes(function() return game.time end)
 
   context:SetModule("Blizzard", Blizzard)
 
@@ -83,11 +84,11 @@ function TestGame:New(context)
   -- The real event and ticker managers, each with a frame that the test drives.
   local tickerFrame = Mocks:CreateFrame()
 
-  context:SetGlobal("CreateFrame", function() return Mocks:CreateFrame() end)
+  UtilsSpy:Stub("CreateFrame"):Returns(Mocks:CreateFrame())
   context:Load("src/events/events.lua")
   context:Load("src/events/event-manager.lua")
 
-  context:SetGlobal("CreateFrame", function() return tickerFrame end)
+  UtilsSpy:GetStub("CreateFrame"):Returns(tickerFrame)
   context:Load("src/utils/ticker-manager.lua")
 
   local EventManager = context:GetModule("EventManager")

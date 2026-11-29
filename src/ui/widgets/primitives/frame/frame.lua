@@ -101,7 +101,7 @@ end
 --- @return FrameWidget frame
 function Widgets:Frame(options)
   --- @class FrameWidget : Frame, BackdropTemplate
-  local frame = CreateFrame(
+  local frame = B.Utils:CreateFrame(
     options.frameType or "Frame",
     options.name or Widgets:GetUniqueName("Frame"),
     options.parent or UIParent
