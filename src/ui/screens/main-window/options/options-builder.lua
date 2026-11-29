@@ -264,14 +264,14 @@ local function addCardText(card, options)
 
   card.Content:AttachComponent(ComponentFactory:Text({
     text = options.descriptionText,
-    fontObject = "GameFontNormalSmall",
+    fontObject = B.FontObjects.Small,
     color = Colors.Grey
   }))
 
   if options.warningText then
     card.Content:AttachComponent(ComponentFactory:Text({
       text = options.warningText,
-      fontObject = "GameFontNormalSmall",
+      fontObject = B.FontObjects.Small,
       color = Colors.Pink
     }))
   end
@@ -294,7 +294,7 @@ function OptionsBuilder:CreatePanel(options)
   if options.descriptionText then
     content:AttachComponent(ComponentFactory:Text({
       text = options.descriptionText,
-      fontObject = "GameFontNormalSmall",
+      fontObject = B.FontObjects.Small,
       color = Colors.Grey,
       justifyH = "CENTER"
     }))
@@ -353,12 +353,12 @@ function OptionsBuilder:AddGroup(container, headingText, descriptionText)
     gap = Widgets:Padding()
   }))
 
-  group:AttachComponent(ComponentFactory:Text({ text = headingText, fontObject = "GameFontNormalLarge" }))
+  group:AttachComponent(ComponentFactory:Text({ text = headingText, fontObject = B.FontObjects.Large }))
 
   if descriptionText then
     group:AttachComponent(ComponentFactory:Text({
       text = descriptionText,
-      fontObject = "GameFontNormalSmall",
+      fontObject = B.FontObjects.Small,
       color = Colors.Grey
     }))
   end

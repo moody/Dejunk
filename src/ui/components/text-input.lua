@@ -11,7 +11,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 
 --- @class TextInputComponentOptions
 --- @field placeholderText? string Shown while the box is empty.
---- @field fontObject? string Defaults to `Widgets.CONTROL_FONT`.
+--- @field fontObject? Font Defaults to `Widgets.CONTROL_FONT`.
 --- @field onTextChanged? fun(text: string) Called when the text changes, including through `SetText()`.
 
 -- =============================================================================
@@ -25,7 +25,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 function ComponentFactory:TextInput(options)
   options = options or {}
   local fontObject = options.fontObject or Widgets.CONTROL_FONT
-  local _, fontHeight = _G[fontObject]:GetFont()
+  local _, fontHeight = fontObject:GetFont()
 
   --- @class TextInputComponent : WaffleFlexComponent<FrameWidget>
   --- @field Input WaffleFlexComponent<TextInputWidget>
@@ -65,7 +65,7 @@ function ComponentFactory:TextInput(options)
       editBox:SetTextInsets(leftInset, rightInset, 0, 0)
 
       -- Placeholder.
-      local placeholder = editBox:CreateFontString("$parent_Placeholder", "ARTWORK", fontObject)
+      local placeholder = editBox:CreateFontString("$parent_Placeholder", "ARTWORK", fontObject:GetName())
       placeholder:SetText(options.placeholderText or "")
       placeholder:SetTextColor(Colors.Grey:GetRGB())
       placeholder:SetPoint("LEFT", leftInset, 0)

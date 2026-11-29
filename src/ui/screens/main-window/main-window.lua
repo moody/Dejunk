@@ -1,6 +1,7 @@
 local ADDON_NAME = ... ---@type string
 local Addon = select(2, ...) ---@type Addon
 local ActionCreators = Addon:GetModule("ActionCreators")
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local ComponentFactory = Addon:GetModule("ComponentFactory")
 local E = Addon:GetModule("Events")
@@ -170,7 +171,7 @@ Controller:AddSidebarRow({
     -- Search box.
     Components.SearchBox = screen:AttachComponent(ComponentFactory:TextInput({
       placeholderText = L.SEARCH_LISTS,
-      fontObject = "GameFontNormal",
+      fontObject = B.FontObjects.Normal,
       onTextChanged = function(text) Controller.searchText = text end
     }))
 

@@ -12,7 +12,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 
 --- @class TextComponentOptions
 --- @field text? string Text to show. Defaults to an empty string.
---- @field fontObject? Font | string Font object or font name. Defaults to `B.FontObjects.Normal`.
+--- @field fontObject? Font Defaults to `B.FontObjects.Normal`.
 --- @field color? Color Defaults to `Colors.White`.
 --- @field justifyH? "LEFT" | "CENTER" | "RIGHT" Defaults to `LEFT`.
 --- @field justifyV? "TOP" | "MIDDLE" | "BOTTOM" Defaults to `MIDDLE`.
@@ -48,7 +48,7 @@ function ComponentFactory:Text(options)
 
     --- @param parent Frame
     frameFactory = function(parent)
-      local fontName = type(fontObject) == "string" and fontObject or fontObject:GetName()
+      local fontName = fontObject:GetName()
 
       fontString = parent:CreateFontString(nil, "ARTWORK", fontName)
       fontString:SetWordWrap(Addon:IfNil(options.wordWrap, true))
@@ -88,7 +88,7 @@ function ComponentFactory:Text(options)
   })
 
   --- Sets the font. Does nothing if it is unchanged.
-  --- @param newFontObject Font | string
+  --- @param newFontObject Font
   function root:SetFontObject(newFontObject)
     if newFontObject == fontObject then return end
     fontObject = newFontObject

@@ -17,7 +17,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 
 --- @class TitledPanelFooterOptions
 --- @field text string
---- @field fontObject? Font | string Defaults to `B.FontObjects.Normal`.
+--- @field fontObject? Font Defaults to `B.FontObjects.Normal`.
 --- @field color? Color Defaults to `Colors.White`.
 
 -- =============================================================================

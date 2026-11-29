@@ -77,7 +77,7 @@ function ComponentFactory:KeybindingCard(options)
   if options.descriptionText then
     text:AttachComponent(ComponentFactory:Text({
       text = options.descriptionText,
-      fontObject = "GameFontNormalSmall",
+      fontObject = B.FontObjects.Small,
       color = Colors.Grey
     }))
   end
