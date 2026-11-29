@@ -9,8 +9,7 @@ local Harness = require("test/harness")
 local Context = Harness:NewContext()
 
 -- What `Colors` needs from the game at load. No item quality has a color.
-Context:SetGlobal("C_Item", { GetItemQualityColor = function() end })
-Context:SetGlobal("Enum", { ItemQuality = {} })
+Context:SetModule("Blizzard", { Color = { ForEachQualityColor = function() end }, Qualities = {} })
 Context:SetGlobal("CreateColorFromHexString", function() return {} end)
 
 Context:Load("src/utils/colors.lua")

@@ -32,6 +32,9 @@ local GetConvertedKeyOrButton = GetConvertedKeyOrButton or throw("GetConvertedKe
 local IsKeyPressIgnoredForBinding = IsKeyPressIgnoredForBinding or throw("IsKeyPressIgnoredForBinding")
 local SetOverrideBindingClick = SetOverrideBindingClick or throw("SetOverrideBindingClick")
 
+-- Color.
+local GetItemQualityColor = C_Item.GetItemQualityColor or GetItemQualityColor or throw("GetItemQualityColor")
+
 -- Container.
 local BACKPACK_CONTAINER = BACKPACK_CONTAINER or throw("BACKPACK_CONTAINER")
 local C_Container = C_Container or throw("C_Container")
@@ -227,6 +230,33 @@ B.FontObjects = {
 }
 
 -- =============================================================================
+-- Blizzard - Qualities
+-- =============================================================================
+
+--- The game's own item quality values.
+B.Qualities = {
+  --- @type integer
+  Poor = Enum.ItemQuality.Poor or throw("Enum.ItemQuality.Poor"),
+
+  --- Named `Standard` on some clients.
+  --- @type integer
+  Common = Enum.ItemQuality.Common or Enum.ItemQuality.Standard or throw("Enum.ItemQuality.Common"),
+
+  --- Named `Good` on some clients.
+  --- @type integer
+  Uncommon = Enum.ItemQuality.Uncommon or Enum.ItemQuality.Good or throw("Enum.ItemQuality.Uncommon"),
+
+  --- @type integer
+  Rare = Enum.ItemQuality.Rare or throw("Enum.ItemQuality.Rare"),
+
+  --- @type integer
+  Epic = Enum.ItemQuality.Epic or throw("Enum.ItemQuality.Epic"),
+
+  --- @type integer
+  Heirloom = Enum.ItemQuality.Heirloom or throw("Enum.ItemQuality.Heirloom")
+}
+
+-- =============================================================================
 -- Blizzard - Frames
 -- =============================================================================
 
@@ -303,6 +333,22 @@ end
 --- @return string text
 function B.Bindings:GetKeyText(key)
   return GetBindingText(key)
+end
+
+-- =============================================================================
+-- Blizzard - Color
+-- =============================================================================
+
+--- Game functions for colors.
+B.Color = {}
+
+--- Calls `callback(quality, hex)` for every item quality that has a color. `hex` is the AARRGGBB color string.
+--- @param callback fun(quality: integer, hex: string)
+function B.Color:ForEachQualityColor(callback)
+  for _, quality in pairs(Enum.ItemQuality) do
+    local _, _, _, hex = GetItemQualityColor(quality)
+    if hex then callback(quality, hex) end
+  end
 end
 
 -- =============================================================================

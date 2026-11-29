@@ -1,5 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
-local GetItemQualityColor = C_Item.GetItemQualityColor or GetItemQualityColor
+local B = Addon:GetModule("Blizzard")
 
 --- @class Colors
 local Colors = Addon:GetModule("Colors")
@@ -78,17 +78,16 @@ end
 -- Colors - Item Quality
 -- =============================================================================
 
---- Item quality colors, indexed by `Enum.ItemQuality`.
+--- Item quality colors, indexed by the quality value.
 --- @type table<integer, Color>
 Colors.ByQuality = {}
 
-for _, quality in pairs(Enum.ItemQuality) do
-  local _, _, _, hex = GetItemQualityColor(quality)
-  if hex then Colors.ByQuality[quality] = createColor(hex) end
-end
+B.Color:ForEachQualityColor(function(quality, hex)
+  Colors.ByQuality[quality] = createColor(hex)
+end)
 
-Colors.QualityPoor = Colors.ByQuality[Enum.ItemQuality.Poor]
-Colors.QualityCommon = Colors.ByQuality[Enum.ItemQuality.Common or Enum.ItemQuality.Standard]
-Colors.QualityUncommon = Colors.ByQuality[Enum.ItemQuality.Uncommon or Enum.ItemQuality.Good]
-Colors.QualityRare = Colors.ByQuality[Enum.ItemQuality.Rare]
-Colors.QualityEpic = Colors.ByQuality[Enum.ItemQuality.Epic]
+Colors.QualityPoor = Colors.ByQuality[B.Qualities.Poor]
+Colors.QualityCommon = Colors.ByQuality[B.Qualities.Common]
+Colors.QualityUncommon = Colors.ByQuality[B.Qualities.Uncommon]
+Colors.QualityRare = Colors.ByQuality[B.Qualities.Rare]
+Colors.QualityEpic = Colors.ByQuality[B.Qualities.Epic]
