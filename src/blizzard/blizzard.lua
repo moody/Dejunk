@@ -107,6 +107,7 @@ local StaticPopupDialogs = StaticPopupDialogs or throw("StaticPopupDialogs")
 
 -- Tooltip.
 local GetItemInfoFromHyperlink = GetItemInfoFromHyperlink or throw("GetItemInfoFromHyperlink")
+local hooksecurefunc = hooksecurefunc or throw("hooksecurefunc")
 
 -- Utils.
 local CreateFrame = CreateFrame or throw("CreateFrame")
@@ -1074,6 +1075,12 @@ B.Tooltip = {}
 function B.Tooltip:GetItemId()
   local name, link = B.Frames.GameTooltip:GetItem()
   if name and link then return (GetItemInfoFromHyperlink(link)) end
+end
+
+--- Calls `callback(tooltip, bag, slot)` every time the game tooltip is set to a bag item, after the game has filled it.
+--- @param callback fun(tooltip: GameTooltip, bag: integer, slot: integer)
+function B.Tooltip:HookBagItem(callback)
+  hooksecurefunc(B.Frames.GameTooltip, "SetBagItem", callback)
 end
 
 -- =============================================================================
