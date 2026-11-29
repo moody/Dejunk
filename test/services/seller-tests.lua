@@ -10,7 +10,7 @@ local Mocks = require("test/mocks")
 -- ============================================================================
 
 --- The seconds between sales.
-local SALE_SECONDS = 0.2
+local SALE_SECONDS = 0.3
 
 --- Returns `Seller`, a test game, and the spies of the modules it uses, from a new context. The merchant is open,
 --- the bag items cache settles at once, Safe Sell and Auto Sell are off, and nothing is sellable. A test changes a
@@ -24,8 +24,10 @@ local function setupContext()
 
   -- The `Addon` helpers that `Seller` calls.
   local AddonSpy = Mocks:CreateSpy(Context.Addon)
-  AddonSpy:Stub("GetLatency"):Returns(SALE_SECONDS)
   AddonSpy:Stub("Print")
+
+  -- The seconds between sales.
+  Mocks:CreateSpy(Game.Blizzard.Utils):Stub("GetLatency"):Returns(SALE_SECONDS)
 
   Mocks:CreateSpy(Context:GetModule("Confirmer")):Stub("IsBusy"):Returns(false)
 

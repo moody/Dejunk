@@ -68,15 +68,6 @@ function Addon:GetAsset(fileName)
   return ("Interface\\AddOns\\%s\\assets\\%s"):format(ADDON_NAME, fileName)
 end
 
---- Returns the current highest latency value in seconds.
---- @param minLatency? number
---- @return number latency value will always be `>= 0.2` seconds
-function Addon:GetLatency(minLatency)
-  local _, _, home, world = GetNetStats()
-  local latency = max(home, world) * 0.001
-  return max(latency, minLatency or 0.2)
-end
-
 -- Addon:Concat(), Addon:SubjectDescription()
 do
   local Colors = Addon:GetModule("Colors")

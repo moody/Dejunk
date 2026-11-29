@@ -111,6 +111,7 @@ local hooksecurefunc = hooksecurefunc or throw("hooksecurefunc")
 
 -- Utils.
 local CreateFrame = CreateFrame or throw("CreateFrame")
+local GetNetStats = GetNetStats or throw("GetNetStats")
 local GetNormalizedRealmName = GetNormalizedRealmName or throw("GetNormalizedRealmName")
 local GetTime = GetTime or throw("GetTime")
 local GetUnitName = GetUnitName or throw("GetUnitName")
@@ -1107,6 +1108,15 @@ end
 function B.Utils:GetCharacterKey()
   if B.Game.IS_FOREVER then return GetUnitName("player") end
   return ("%s-%s"):format(UnitName("player"), GetNormalizedRealmName())
+end
+
+--- Returns the current highest latency value in seconds.
+--- @param minLatency? number
+--- @return number latency value will always be `>= 0.2` seconds
+function B.Utils:GetLatency(minLatency)
+  local _, _, home, world = GetNetStats()
+  local latency = math.max(home, world) * 0.001
+  return math.max(latency, minLatency or 0.2)
 end
 
 --- Returns the current time in seconds. It is the same for every call within a frame.

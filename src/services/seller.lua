@@ -211,7 +211,7 @@ function RunState:Sell(onWaitEnded)
     self.hasStarted = true
     self.phase = RunPhases.SELLING
     self.numBatchAttempts = 0
-    self.ticker = TickerManager:NewTicker(Addon:GetLatency(), function()
+    self.ticker = TickerManager:NewTicker(B.Utils:GetLatency(), function()
       if not B.Merchant:IsOpen() or self:IsSafeSellLimitReached() then
         return Seller:Stop()
       end
