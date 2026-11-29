@@ -1,5 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
-local GetItemSubClassInfo = C_Item and C_Item.GetItemSubClassInfo or GetItemSubClassInfo
+local B = Addon:GetModule("Blizzard")
 
 --- @class EquipmentTypes
 local EquipmentTypes = Addon:GetModule("EquipmentTypes")
@@ -83,7 +83,7 @@ local function toEquipmentTypes(classId, subclassIds)
   for _, subclassId in ipairs(subclassIds) do
     types[#types + 1] = {
       subclassId = subclassId,
-      name = GetItemSubClassInfo(classId, subclassId)
+      name = B.Item:GetSubclassName(classId, subclassId)
     }
   end
   return types

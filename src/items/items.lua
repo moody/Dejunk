@@ -1,13 +1,8 @@
 local Addon = select(2, ...) ---@type Addon
 local B = Addon:GetModule("Blizzard")
-local GetDetailedItemLevelInfo = C_Item.GetDetailedItemLevelInfo or GetDetailedItemLevelInfo
-local GetItemSubClassInfo = C_Item.GetItemSubClassInfo or GetItemSubClassInfo
-local IsCosmeticItem = C_Item.IsCosmeticItem or IsCosmeticItem
-local IsEquippableItem = C_Item.IsEquippableItem or IsEquippableItem
 
 --- @class Items
 local Items = Addon:GetModule("Items")
-Items.location = ItemLocation:CreateEmpty()
 
 -- ============================================================================
 -- Items
@@ -28,22 +23,21 @@ function Items:IsItemStillInBags(item)
   return item.id == B.Container:GetItemId(item.bag, item.slot)
 end
 
---- Returns the given `item`'s level using `C_Item.GetCurrentItemLevel`.
---- Falls back to `GetDetailedItemLevelInfo`, then falls back to the base level.
+--- Returns the given `item`'s level using the item in its slot.
+--- Falls back to the detailed level of its link, then falls back to the base level.
 --- @param item BagItem
 --- @return number
 function Items:GetItemLevel(item)
-  self.location:SetBagAndSlot(item.bag, item.slot)
-  local success, itemLevel = pcall(C_Item.GetCurrentItemLevel, self.location)
-  if success and itemLevel then return itemLevel end
-  return GetDetailedItemLevelInfo(item.link) or item.baseItemLevel
+  local itemLevel = B.Container:GetItemLevel(item.bag, item.slot)
+  if itemLevel then return itemLevel end
+  return B.Item:GetDetailedLevel(item.link) or item.baseItemLevel
 end
 
 --- Returns the localized name of the given `item`'s subclass.
 --- @param item BagItem
 --- @return string
 function Items:GetItemSubclassName(item)
-  return (GetItemSubClassInfo(item.classId, item.subclassId))
+  return B.Item:GetSubclassName(item.classId, item.subclassId)
 end
 
 --- Returns the price of the given `item`'s whole stack, or `0` if it has no sell price.
@@ -71,25 +65,14 @@ end
 --- @param item BagItem
 --- @return boolean
 function Items:IsItemLocked(item)
-  self.location:SetBagAndSlot(item.bag, item.slot)
-  local success, isLocked = pcall(C_Item.IsLocked, self.location)
-  if success then return isLocked end
-  return true
+  return B.Container:IsItemLocked(item.bag, item.slot)
 end
 
 --- Returns `true` if the given `item` is soulbound, account bound, or warband bound.
 --- @param item BagItem
 --- @return boolean
 function Items:IsItemBound(item)
-  self.location:SetBagAndSlot(item.bag, item.slot)
-
-  local success, isBound = pcall(C_Item.IsBound, self.location)
-  if success and isBound then return true end
-
-  success, isBound = pcall(C_Item.IsBoundToAccountUntilEquip, self.location)
-  if success and isBound then return true end
-
-  return false
+  return B.Container:IsItemBound(item.bag, item.slot)
 end
 
 --- Returns `true` if the given `item` can be treated as junk.
@@ -152,8 +135,8 @@ do
   --- @param item BagItem
   --- @return boolean
   function Items:IsItemEquipment(item)
-    if not IsEquippableItem(item.link) then return false end
-    if IsCosmeticItem and IsCosmeticItem(item.link) then return false end
+    if not B.Item:IsEquippable(item.link) then return false end
+    if B.Item:IsCosmetic(item.link) then return false end
 
     if item.classId == Enum.ItemClass.Armor then
       if invTypeExceptions[item.invType] then return true end
@@ -179,9 +162,7 @@ end
 --- @return boolean
 function Items:IsItemWarbandEquipment(item)
   if not (Addon.IS_RETAIL and self:IsItemEquipment(item)) then return false end
-  self.location:SetBagAndSlot(item.bag, item.slot)
-  local success, isWarband = pcall(C_Bank.IsItemAllowedInBankType, Enum.BankType.Account, self.location)
-  return (success and isWarband) or false
+  return B.Container:IsItemWarbandEquipment(item.bag, item.slot)
 end
 
 --- Returns `true` if the game classifies the given `item` as a quest item.

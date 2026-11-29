@@ -39,6 +39,8 @@ local GetContainerNumSlots = C_Container.GetContainerNumSlots or throw("C_Contai
 local GetContainerItemPurchaseInfo = C_Container.GetContainerItemPurchaseInfo or throw("C_Container.GetContainerItemPurchaseInfo")
 local PickupContainerItem = C_Container.PickupContainerItem or throw("C_Container.PickupContainerItem")
 local UseContainerItem = C_Container.UseContainerItem or throw("C_Container.UseContainerItem")
+local IsItemAllowedInBankType = C_Bank and C_Bank.IsItemAllowedInBankType
+local ItemLocation = ItemLocation or throw("ItemLocation")
 local NUM_BAG_SLOTS = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or throw("NUM_BAG_SLOTS")
 
 -- Cursor.
@@ -47,8 +49,17 @@ local DeleteCursorItem = DeleteCursorItem or throw("DeleteCursorItem")
 local GetCursorInfo = GetCursorInfo or throw("GetCursorInfo")
 
 -- Item.
+local C_Item = C_Item or throw("C_Item")
+local GetCurrentItemLevel = C_Item.GetCurrentItemLevel
+local GetDetailedItemLevelInfo = C_Item.GetDetailedItemLevelInfo or GetDetailedItemLevelInfo or throw("GetDetailedItemLevelInfo")
 local GetItemInfo = C_Item.GetItemInfo or GetItemInfo or throw("GetItemInfo")
 local GetItemInfoInstant = C_Item.GetItemInfoInstant or GetItemInfoInstant or throw("GetItemInfoInstant")
+local GetItemSubClassInfo = C_Item.GetItemSubClassInfo or GetItemSubClassInfo or throw("GetItemSubClassInfo")
+local IsBound = C_Item.IsBound
+local IsBoundToAccountUntilEquip = C_Item.IsBoundToAccountUntilEquip
+local IsCosmeticItem = C_Item.IsCosmeticItem or IsCosmeticItem
+local IsEquippableItem = C_Item.IsEquippableItem or IsEquippableItem or throw("IsEquippableItem")
+local IsItemLocked = C_Item.IsLocked
 
 -- Keys.
 local IsAltKeyDown = IsAltKeyDown or throw("IsAltKeyDown")
@@ -384,6 +395,60 @@ function B.Container:GetRefundSeconds(bag, slot)
   return purchaseInfo and purchaseInfo.refundSeconds
 end
 
+-- B.Container:GetItemLevel(), IsItemLocked(), IsItemBound(), and IsItemWarbandEquipment()
+do
+  -- Reused by the functions below.
+  local location = ItemLocation:CreateEmpty()
+
+  --- Returns the item level of the item in the slot, or `nil` if the game cannot tell.
+  --- @param bag integer
+  --- @param slot integer
+  --- @return number? itemLevel
+  function B.Container:GetItemLevel(bag, slot)
+    location:SetBagAndSlot(bag, slot)
+    local success, itemLevel = pcall(GetCurrentItemLevel, location)
+    if success and itemLevel then return itemLevel end
+  end
+
+  --- Returns `true` if the item in the slot is locked. Also returns `true` if the game cannot tell.
+  --- @param bag integer
+  --- @param slot integer
+  --- @return boolean isLocked
+  function B.Container:IsItemLocked(bag, slot)
+    location:SetBagAndSlot(bag, slot)
+    local success, isLocked = pcall(IsItemLocked, location)
+    if success then return isLocked end
+    return true
+  end
+
+  --- Returns `true` if the item in the slot is soulbound, account bound, or warband bound.
+  --- @param bag integer
+  --- @param slot integer
+  --- @return boolean
+  function B.Container:IsItemBound(bag, slot)
+    location:SetBagAndSlot(bag, slot)
+
+    local success, isBound = pcall(IsBound, location)
+    if success and isBound then return true end
+
+    success, isBound = pcall(IsBoundToAccountUntilEquip, location)
+    if success and isBound then return true end
+
+    return false
+  end
+
+  --- Returns `true` if the item in the slot can be placed in the warband bank. Always `false` on clients without one.
+  --- @param bag integer
+  --- @param slot integer
+  --- @return boolean
+  function B.Container:IsItemWarbandEquipment(bag, slot)
+    if not IsItemAllowedInBankType then return false end
+    location:SetBagAndSlot(bag, slot)
+    local success, isWarband = pcall(IsItemAllowedInBankType, Enum.BankType.Account, location)
+    return (success and isWarband) or false
+  end
+end
+
 --- Picks up the item in the slot onto the cursor.
 --- @param bag integer
 --- @param slot integer
@@ -469,6 +534,37 @@ end
 --- @return boolean
 function B.Item:Exists(itemInfo)
   return GetItemInfoInstant(itemInfo) ~= nil
+end
+
+--- Returns the detailed item level of an item, or `nil` if the game cannot tell.
+--- @param itemInfo string | number Item ID, link, or name.
+--- @return number? itemLevel
+function B.Item:GetDetailedLevel(itemInfo)
+  local itemLevel = GetDetailedItemLevelInfo(itemInfo)
+  return itemLevel
+end
+
+--- Returns the localized name of an item subclass.
+--- @param classId integer
+--- @param subclassId integer
+--- @return string name
+function B.Item:GetSubclassName(classId, subclassId)
+  local name = GetItemSubClassInfo(classId, subclassId)
+  return name
+end
+
+--- Returns `true` if the item can be equipped.
+--- @param itemInfo string | number Item ID, link, or name.
+--- @return boolean
+function B.Item:IsEquippable(itemInfo)
+  return IsEquippableItem(itemInfo)
+end
+
+--- Returns `true` if the item is cosmetic. Always `false` on clients without cosmetic items.
+--- @param itemInfo string | number Item ID, link, or name.
+--- @return boolean
+function B.Item:IsCosmetic(itemInfo)
+  return (IsCosmeticItem and IsCosmeticItem(itemInfo)) or false
 end
 
 -- =============================================================================

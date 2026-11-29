@@ -14,8 +14,6 @@ local function setupContext()
   local Context = Harness:NewContext()
   local Game = TestGame:New(Context)
 
-  Context:SetGlobal("C_Item", {})
-  Context:SetGlobal("ItemLocation", { CreateEmpty = function() return {} end })
   Context:Load("src/items/items.lua")
 
   return Context:GetModule("Items"), Game
