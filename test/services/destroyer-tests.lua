@@ -22,12 +22,12 @@ local function setupContext()
   AddonSpy:Stub("IsBusy"):Returns(false)
 
   -- What `Destroyer` calls to destroy an item.
-  local C_Container = {}
-  local ContainerSpy = Mocks:CreateSpy(C_Container)
-  ContainerSpy:Stub("PickupContainerItem")
-  Context:SetGlobal("C_Container", C_Container)
-  Context:SetGlobal("ClearCursor", function() end)
-  Context:SetGlobal("DeleteCursorItem", function() end)
+  local ContainerSpy = Mocks:CreateSpy(Game.Blizzard.Container)
+  ContainerSpy:Stub("PickupItem")
+  Game.Blizzard.Cursor = {}
+  local CursorSpy = Mocks:CreateSpy(Game.Blizzard.Cursor)
+  CursorSpy:Stub("Clear")
+  CursorSpy:Stub("DeleteItem")
   Game.Blizzard.Money = { GetCoinText = function(_, copper) return copper .. "c" end }
 
   -- Each color returns its text unchanged.
@@ -73,7 +73,7 @@ local function setupContext()
     --- Stubs `Addon:IsBusy()`, which is false.
     AddonSpy = AddonSpy,
 
-    --- Records the `C_Container.PickupContainerItem()` calls.
+    --- Records the `B.Container:PickupItem()` calls.
     ContainerSpy = ContainerSpy,
 
     --- Stubs `JunkFilter:IsJunkItem()`, which is true with a reason for every item.

@@ -32,9 +32,9 @@ local Destroyer = Addon:GetModule("Destroyer")
 local function attemptDestroy(item, attemptType)
   local isJunk, reason = JunkFilter:IsJunkItem(item, "DESTROY")
 
-  ClearCursor()
-  C_Container.PickupContainerItem(item.bag, item.slot)
-  DeleteCursorItem()
+  B.Cursor:Clear()
+  B.Container:PickupItem(item.bag, item.slot)
+  B.Cursor:DeleteItem()
 
   --- @type DestroyAttempt
   local attempt = { item = item, type = attemptType, reason = isJunk and reason or nil }

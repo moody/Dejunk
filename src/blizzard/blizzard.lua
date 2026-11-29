@@ -37,11 +37,13 @@ local GetContainerItemInfo = C_Container.GetContainerItemInfo or throw("C_Contai
 local GetContainerNumFreeSlots = C_Container.GetContainerNumFreeSlots or throw("C_Container.GetContainerNumFreeSlots")
 local GetContainerNumSlots = C_Container.GetContainerNumSlots or throw("C_Container.GetContainerNumSlots")
 local GetContainerItemPurchaseInfo = C_Container.GetContainerItemPurchaseInfo or throw("C_Container.GetContainerItemPurchaseInfo")
+local PickupContainerItem = C_Container.PickupContainerItem or throw("C_Container.PickupContainerItem")
 local UseContainerItem = C_Container.UseContainerItem or throw("C_Container.UseContainerItem")
 local NUM_BAG_SLOTS = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or throw("NUM_BAG_SLOTS")
 
 -- Cursor.
 local ClearCursor = ClearCursor or throw("ClearCursor")
+local DeleteCursorItem = DeleteCursorItem or throw("DeleteCursorItem")
 local GetCursorInfo = GetCursorInfo or throw("GetCursorInfo")
 
 -- Item.
@@ -348,6 +350,13 @@ function B.Container:GetRefundSeconds(bag, slot)
   return purchaseInfo and purchaseInfo.refundSeconds
 end
 
+--- Picks up the item in the slot onto the cursor.
+--- @param bag integer
+--- @param slot integer
+function B.Container:PickupItem(bag, slot)
+  PickupContainerItem(bag, slot)
+end
+
 --- Uses the item in the slot, as a right-click does.
 --- @param bag integer
 --- @param slot integer
@@ -372,6 +381,11 @@ end
 --- Empties the cursor.
 function B.Cursor:Clear()
   ClearCursor()
+end
+
+--- Destroys the item held on the cursor.
+function B.Cursor:DeleteItem()
+  DeleteCursorItem()
 end
 
 -- =============================================================================
