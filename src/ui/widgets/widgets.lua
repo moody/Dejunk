@@ -64,13 +64,13 @@ function Widgets:ConfigureForPointSync(options)
 
   local function refresh()
     local p = options.getPoint()
-    local relativeTo = p.relativeTo and _G[p.relativeTo] or UIParent
+    local relativeTo = p.relativeTo and _G[p.relativeTo] or B.Frames.UIParent
     frame:ClearAllPoints()
     frame:SetPoint(p.point, relativeTo, p.relativePoint, p.offsetX, p.offsetY)
   end
 
   local function save()
-    local parent = frame:GetParent() or UIParent
+    local parent = frame:GetParent() or B.Frames.UIParent
     options.setPoint({
       point = "TOPLEFT",
       relativeTo = parent:GetName(),

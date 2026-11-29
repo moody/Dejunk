@@ -28,7 +28,7 @@ local buttons = {}
 
 --- Owner of every override binding Dejunk sets. It also receives keyboard
 --- input while a binding is waiting for a key.
-local BindingFrame = B.Utils:CreateFrame("Frame", nil, UIParent)
+local BindingFrame = B.Utils:CreateFrame("Frame", nil, B.Frames.UIParent)
 BindingFrame:EnableKeyboard(false)
 BindingFrame:SetSize(1, 1)
 BindingFrame:SetPoint("CENTER")

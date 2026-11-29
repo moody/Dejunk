@@ -14,7 +14,7 @@ local Widgets = Addon:GetModule("Widgets")
 --- @class FrameWidgetOptions
 --- @field name? string Global frame name. Defaults to a unique name.
 --- @field frameType? string Defaults to `Frame`.
---- @field parent? table Defaults to `UIParent`.
+--- @field parent? table Defaults to `B.Frames.UIParent`.
 --- @field points? table[] Points to anchor the frame at, as argument lists for `SetPoint()`.
 --- @field width? integer Defaults to `1`.
 --- @field height? integer Defaults to `1`.
@@ -104,7 +104,7 @@ function Widgets:Frame(options)
   local frame = B.Utils:CreateFrame(
     options.frameType or "Frame",
     options.name or Widgets:GetUniqueName("Frame"),
-    options.parent or UIParent
+    options.parent or B.Frames.UIParent
   )
 
   -- Events.

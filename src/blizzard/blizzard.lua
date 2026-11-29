@@ -204,6 +204,9 @@ B.FontObjects = {
 B.Frames = {
   --- The merchant frame.
   Merchant = MerchantFrame or throw("MerchantFrame"),
+
+  --- The frame that every other frame is a descendant of.
+  UIParent = UIParent or throw("UIParent"),
 }
 
 -- =============================================================================
