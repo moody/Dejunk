@@ -39,7 +39,7 @@ local function createColor(hex)
   end
 
   --- Returns the color as an AARRGGBB hex string.
-  --- @param alpha number normalized alpha
+  --- @param alpha? number normalized alpha
   --- @return string hex
   function wrapper:GetHex(alpha)
     alpha = (alpha or 1) * 255
