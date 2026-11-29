@@ -37,7 +37,7 @@ end
 --- @param item BagItem
 --- @return string
 function Items:GetItemSubclassName(item)
-  return B.Item:GetSubclassName(item.classId, item.subclassId)
+  return B.ItemSubclass:GetName(item.classId, item.subclassId)
 end
 
 --- Returns the price of the given `item`'s whole stack, or `0` if it has no sell price.

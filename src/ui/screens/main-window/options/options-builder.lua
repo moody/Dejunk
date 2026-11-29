@@ -3,7 +3,6 @@ local B = Addon:GetModule("Blizzard")
 local Coins = Addon:GetModule("Coins")
 local Colors = Addon:GetModule("Colors")
 local ComponentFactory = Addon:GetModule("ComponentFactory")
-local EquipmentTypes = Addon:GetModule("EquipmentTypes")
 local L = Addon:GetModule("Locale")
 local StateManager = Addon:GetModule("StateManager")
 local TooltipUtils = Addon:GetModule("TooltipUtils")
@@ -218,7 +217,7 @@ end
 --- @param getState fun(): EquipmentTypeOptionState
 --- @param mergeAction fun(t: table): WuxPayloadAction
 local function addArmorLine(self, getState, mergeAction)
-  addEquipmentTypesLine(self, L.ARMOR, EquipmentTypes:GetArmorTypes(), "armor", 5, getState, mergeAction)
+  addEquipmentTypesLine(self, L.ARMOR, B.ItemSubclass:GetArmorTypes(), "armor", 5, getState, mergeAction)
 end
 
 --- Adds a weapon types line to the box for a setting's `weapons` field.
@@ -226,7 +225,7 @@ end
 --- @param getState fun(): EquipmentTypeOptionState
 --- @param mergeAction fun(t: table): WuxPayloadAction
 local function addWeaponsLine(self, getState, mergeAction)
-  addEquipmentTypesLine(self, L.WEAPONS, EquipmentTypes:GetWeaponTypes(), "weapons", 3, getState, mergeAction)
+  addEquipmentTypesLine(self, L.WEAPONS, B.ItemSubclass:GetWeaponTypes(), "weapons", 3, getState, mergeAction)
 end
 
 --- Adds a divider and a settings box to the card, below its description. The

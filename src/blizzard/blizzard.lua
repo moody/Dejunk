@@ -68,12 +68,14 @@ local GetCurrentItemLevel = C_Item.GetCurrentItemLevel
 local GetDetailedItemLevelInfo = C_Item.GetDetailedItemLevelInfo or GetDetailedItemLevelInfo or throw("GetDetailedItemLevelInfo")
 local GetItemInfo = C_Item.GetItemInfo or GetItemInfo or throw("GetItemInfo")
 local GetItemInfoInstant = C_Item.GetItemInfoInstant or GetItemInfoInstant or throw("GetItemInfoInstant")
-local GetItemSubClassInfo = C_Item.GetItemSubClassInfo or GetItemSubClassInfo or throw("GetItemSubClassInfo")
 local IsBound = C_Item.IsBound
 local IsBoundToAccountUntilEquip = C_Item.IsBoundToAccountUntilEquip
 local IsCosmeticItem = C_Item.IsCosmeticItem or IsCosmeticItem
 local IsEquippableItem = C_Item.IsEquippableItem or IsEquippableItem or throw("IsEquippableItem")
 local IsItemLocked = C_Item.IsLocked
+
+-- ItemSubclass.
+local GetItemSubClassInfo = C_Item.GetItemSubClassInfo or GetItemSubClassInfo or throw("GetItemSubClassInfo")
 
 -- Keys.
 local IsAltKeyDown = IsAltKeyDown or throw("IsAltKeyDown")
@@ -603,15 +605,6 @@ function B.Item:GetDetailedLevel(itemInfo)
   return itemLevel
 end
 
---- Returns the localized name of an item subclass.
---- @param classId integer
---- @param subclassId integer
---- @return string name
-function B.Item:GetSubclassName(classId, subclassId)
-  local name = GetItemSubClassInfo(classId, subclassId)
-  return name
-end
-
 --- Returns `true` if the item can be equipped.
 --- @param itemInfo string | number Item ID, link, or name.
 --- @return boolean
@@ -624,6 +617,123 @@ end
 --- @return boolean
 function B.Item:IsCosmetic(itemInfo)
   return (IsCosmeticItem and IsCosmeticItem(itemInfo)) or false
+end
+
+-- =============================================================================
+-- Blizzard - ItemSubclass
+-- =============================================================================
+
+--- Game functions for item subclasses.
+B.ItemSubclass = {}
+
+--- @class EquipmentType
+--- @field subclassId integer
+--- @field name string Localized subclass name.
+
+-- Libram, Idol, and Totem, until Cataclysm merged them into Relic.
+local HAS_CLASS_RELICS = B.Game.IS_VANILLA or B.Game.IS_TBC or B.Game.IS_WRATH or B.Game.IS_FOREVER
+
+-- Thrown, until Mists of Pandaria removed it.
+local HAS_THROWN = HAS_CLASS_RELICS or B.Game.IS_CATA
+
+--- Returns the selectable armor subclasses for this game version, in display order.
+--- @return integer[]
+local function getArmorSubclassIds()
+  local ids = {
+    Enum.ItemArmorSubclass.Cloth,
+    Enum.ItemArmorSubclass.Leather,
+    Enum.ItemArmorSubclass.Mail,
+    Enum.ItemArmorSubclass.Plate,
+    Enum.ItemArmorSubclass.Shield
+  }
+
+  if HAS_CLASS_RELICS then
+    ids[#ids + 1] = Enum.ItemArmorSubclass.Libram
+    ids[#ids + 1] = Enum.ItemArmorSubclass.Idol
+    ids[#ids + 1] = Enum.ItemArmorSubclass.Totem
+  end
+
+  if B.Game.IS_WRATH then ids[#ids + 1] = Enum.ItemArmorSubclass.Sigil end
+  if B.Game.IS_CATA then ids[#ids + 1] = Enum.ItemArmorSubclass.Relic end
+
+  return ids
+end
+
+--- Returns the selectable weapon subclasses for this game version, in display order.
+--- @return integer[]
+local function getWeaponSubclassIds()
+  local ids = {
+    Enum.ItemWeaponSubclass.Dagger,
+    Enum.ItemWeaponSubclass.Unarmed,
+    Enum.ItemWeaponSubclass.Axe1H,
+    Enum.ItemWeaponSubclass.Mace1H,
+    Enum.ItemWeaponSubclass.Sword1H
+  }
+
+  if B.Game.IS_RETAIL then ids[#ids + 1] = Enum.ItemWeaponSubclass.Warglaive end
+
+  ids[#ids + 1] = Enum.ItemWeaponSubclass.Axe2H
+  ids[#ids + 1] = Enum.ItemWeaponSubclass.Mace2H
+  ids[#ids + 1] = Enum.ItemWeaponSubclass.Sword2H
+  ids[#ids + 1] = Enum.ItemWeaponSubclass.Polearm
+  ids[#ids + 1] = Enum.ItemWeaponSubclass.Staff
+  ids[#ids + 1] = Enum.ItemWeaponSubclass.Bows
+  ids[#ids + 1] = Enum.ItemWeaponSubclass.Crossbow
+  ids[#ids + 1] = Enum.ItemWeaponSubclass.Guns
+
+  if HAS_THROWN then ids[#ids + 1] = Enum.ItemWeaponSubclass.Thrown end
+
+  ids[#ids + 1] = Enum.ItemWeaponSubclass.Wand
+
+  return ids
+end
+
+--- Returns an `EquipmentType` for each of the given subclasses.
+--- @param classId integer
+--- @param subclassIds integer[]
+--- @return EquipmentType[]
+local function toEquipmentTypes(classId, subclassIds)
+  local types = {}
+  for _, subclassId in ipairs(subclassIds) do
+    types[#types + 1] = {
+      subclassId = subclassId,
+      name = B.ItemSubclass:GetName(classId, subclassId)
+    }
+  end
+  return types
+end
+
+--- Returns the localized name of an item subclass.
+--- @param classId integer
+--- @param subclassId integer
+--- @return string name
+function B.ItemSubclass:GetName(classId, subclassId)
+  local name = GetItemSubClassInfo(classId, subclassId)
+  return name
+end
+
+do
+  --- @type EquipmentType[]?
+  local armorTypes
+
+  --- Returns the armor types selectable in this game version, in display order.
+  --- @return EquipmentType[]
+  function B.ItemSubclass:GetArmorTypes()
+    armorTypes = armorTypes or toEquipmentTypes(Enum.ItemClass.Armor, getArmorSubclassIds())
+    return armorTypes
+  end
+end
+
+do
+  --- @type EquipmentType[]?
+  local weaponTypes
+
+  --- Returns the weapon types selectable in this game version, in display order.
+  --- @return EquipmentType[]
+  function B.ItemSubclass:GetWeaponTypes()
+    weaponTypes = weaponTypes or toEquipmentTypes(Enum.ItemClass.Weapon, getWeaponSubclassIds())
+    return weaponTypes
+  end
 end
 
 -- =============================================================================
