@@ -12,8 +12,7 @@ local Colors = Addon:GetModule("Colors")
 --- @param hex string AARRGGBB
 --- @return Color
 local function createColor(hex)
-  --- @type colorRGBA
-  local color = CreateColorFromHexString(hex)
+  local color = B.Color:FromHex(hex)
 
   --- @class Color
   --- @overload fun(text: string | number): string
@@ -21,7 +20,7 @@ local function createColor(hex)
     __call = function(self, text, alpha)
       alpha = (alpha or 1) * 255
       local _hex = ("%.2x%.2x%.2x%.2x"):format(alpha, color:GetRGBAsBytes())
-      return WrapTextInColorCode(text or "", _hex)
+      return B.Color:Wrap(text or "", _hex)
     end
   })
 

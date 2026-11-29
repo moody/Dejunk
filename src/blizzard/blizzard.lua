@@ -33,7 +33,9 @@ local IsKeyPressIgnoredForBinding = IsKeyPressIgnoredForBinding or throw("IsKeyP
 local SetOverrideBindingClick = SetOverrideBindingClick or throw("SetOverrideBindingClick")
 
 -- Color.
+local CreateColorFromHexString = CreateColorFromHexString or throw("CreateColorFromHexString")
 local GetItemQualityColor = C_Item.GetItemQualityColor or GetItemQualityColor or throw("GetItemQualityColor")
+local WrapTextInColorCode = WrapTextInColorCode or throw("WrapTextInColorCode")
 
 -- Container.
 local BACKPACK_CONTAINER = BACKPACK_CONTAINER or throw("BACKPACK_CONTAINER")
@@ -349,6 +351,21 @@ function B.Color:ForEachQualityColor(callback)
     local _, _, _, hex = GetItemQualityColor(quality)
     if hex then callback(quality, hex) end
   end
+end
+
+--- Returns the color for an AARRGGBB hex string.
+--- @param hex string
+--- @return colorRGBA
+function B.Color:FromHex(hex)
+  return CreateColorFromHexString(hex)
+end
+
+--- Returns the text wrapped in the color codes for an AARRGGBB hex string.
+--- @param text string
+--- @param hex string
+--- @return string
+function B.Color:Wrap(text, hex)
+  return WrapTextInColorCode(text, hex)
 end
 
 -- =============================================================================
