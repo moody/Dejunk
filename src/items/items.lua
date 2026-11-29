@@ -18,14 +18,14 @@ Items.location = ItemLocation:CreateEmpty()
 --- @param slot integer
 --- @return boolean
 function Items:IsBagSlotEmpty(bag, slot)
-  return C_Container.GetContainerItemID(bag, slot) == nil
+  return B.Container:GetItemId(bag, slot) == nil
 end
 
 --- Returns `true` if the given `item` is still in the same bag and slot.
 --- @param item BagItem
 --- @return boolean
 function Items:IsItemStillInBags(item)
-  return item.id == C_Container.GetContainerItemID(item.bag, item.slot)
+  return item.id == B.Container:GetItemId(item.bag, item.slot)
 end
 
 --- Returns the given `item`'s level using `C_Item.GetCurrentItemLevel`.

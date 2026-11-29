@@ -306,6 +306,21 @@ function B.Container:GetNumFreeSlots()
   return numFreeSlots
 end
 
+--- Returns the ID of the item in the slot, or `nil` if the slot is empty.
+--- @param bag integer
+--- @param slot integer
+--- @return integer? itemId
+function B.Container:GetItemId(bag, slot)
+  return GetContainerItemID(bag, slot)
+end
+
+--- Returns the number of slots in the bag, or `0` if there is no such bag.
+--- @param bag integer
+--- @return integer numSlots
+function B.Container:GetNumSlots(bag)
+  return GetContainerNumSlots(bag)
+end
+
 -- B.Container:GetItemInfo()
 do
   --- @class BagItemInfoBuffer : ContainerItemInfo

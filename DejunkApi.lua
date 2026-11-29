@@ -1,4 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local BagItemsCache = Addon:GetModule("BagItemsCache")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
@@ -86,7 +87,7 @@ function DejunkApi:IsJunk(bagId, slotId)
 
   -- Use the cached result while the slot still holds the same item.
   local key = BagItemsCache:GetSlotKey(bagId, slotId)
-  local itemId = C_Container.GetContainerItemID(bagId, slotId)
+  local itemId = B.Container:GetItemId(bagId, slotId)
   if itemId and cachedItemIds[key] == itemId then return cachedResults[key] end
   cachedItemIds[key] = itemId
 

@@ -1,5 +1,6 @@
 local ADDON_NAME = ... ---@type string
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
 local JunkItemsCache = Addon:GetModule("JunkItemsCache")
@@ -165,7 +166,7 @@ addPlugin({
     end
 
     local containerBag = bag + 1
-    local containerSlot = C_Container.GetContainerNumSlots(bag) - slot + 1
+    local containerSlot = B.Container:GetNumSlots(bag) - slot + 1
     return _G[("ContainerFrame%sItem%s"):format(containerBag, containerSlot)]
   end
 })
