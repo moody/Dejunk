@@ -7,6 +7,7 @@ local MinimapIcon = Addon:GetModule("MinimapIcon")
 local OptionsBuilder = Addon:GetModule("OptionsBuilder")
 local Seller = Addon:GetModule("Seller")
 local StateManager = Addon:GetModule("StateManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 
 --- @class MainWindowOptions
 local MainWindowOptions = Addon:GetModule("MainWindowOptions")
@@ -54,8 +55,8 @@ function MainWindowOptions:CreateGlobalOptionsPanel()
       StateManager:Dispatch(ActionCreators.Global.points.merchantButton.reset())
     end,
     onUpdateTooltip = function(_, tooltip)
-      tooltip:SetText(L.MERCHANT_BUTTON_TEXT)
-      tooltip:AddLine(Addon:SubjectDescription(L.RIGHT_CLICK, L.RESET_POSITION))
+      TooltipUtils:SetText(tooltip, L.MERCHANT_BUTTON_TEXT)
+      TooltipUtils:AddLine(tooltip, Addon:SubjectDescription(L.RIGHT_CLICK, L.RESET_POSITION))
     end
   })
 
@@ -100,9 +101,9 @@ function MainWindowOptions:CreateGlobalOptionsPanel()
         StateManager:Dispatch(ActionCreators.Global.points.expendableItemsFrame.reset())
       end,
       onUpdateTooltip = function(_, tooltip)
-        tooltip:SetText(L.EXPENDABLE_ITEMS_FRAME_TEXT)
-        tooltip:AddLine(Addon:SubjectDescription(L.LEFT_CLICK, L.TOGGLE))
-        tooltip:AddLine(Addon:SubjectDescription(L.RIGHT_CLICK, L.RESET_POSITION))
+        TooltipUtils:SetText(tooltip, L.EXPENDABLE_ITEMS_FRAME_TEXT)
+        TooltipUtils:AddLine(tooltip, Addon:SubjectDescription(L.LEFT_CLICK, L.TOGGLE))
+        TooltipUtils:AddLine(tooltip, Addon:SubjectDescription(L.RIGHT_CLICK, L.RESET_POSITION))
       end
     }):AddSettingsBox()
 

@@ -11,7 +11,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 
 --- @class OptionCardBaseOptions
 --- @field onRightClick? fun() Called when the card is right-clicked.
---- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: Tooltip) Shown while hovering the card.
+--- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: GameTooltip) Shown while hovering the card.
 
 --- @class OptionCardOptions : OptionCardBaseOptions
 --- @field leading? WaffleFlexComponent Component shown beside the content.

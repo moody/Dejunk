@@ -13,6 +13,7 @@ local JunkItemsCache = Addon:GetModule("JunkItemsCache")
 local L = Addon:GetModule("Locale")
 local Lists = Addon:GetModule("Lists")
 local StateManager = Addon:GetModule("StateManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 --- @class ExpendableItemsFrame
@@ -153,9 +154,10 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
         list:Add(item.id)
       end,
       onUpdateTooltip = function(_, tooltip)
-        tooltip:SetText(L.EXCLUDE)
-        tooltip:AddDoubleLine(L.LEFT_CLICK, L.ADD_TO_LIST:format(Lists.ProfileExclusions.name))
-        tooltip:AddDoubleLine(
+        TooltipUtils:SetText(tooltip, L.EXCLUDE)
+        TooltipUtils:AddDoubleLine(tooltip, L.LEFT_CLICK, L.ADD_TO_LIST:format(Lists.ProfileExclusions.name))
+        TooltipUtils:AddDoubleLine(
+          tooltip,
           Addon:Concat("+", B.Strings.SHIFT_KEY_TEXT, L.LEFT_CLICK),
           L.ADD_TO_LIST:format(Lists.GlobalExclusions.name)
         )
@@ -167,8 +169,8 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
       highlightColor = Colors.Red,
       onClick = function(item) Destroyer:HandleItem(item) end,
       onUpdateTooltip = function(_, tooltip)
-        tooltip:SetText(L.DESTROY)
-        tooltip:AddLine(Colors.Gold(L.CLICK_TO_DESTROY_MANUALLY))
+        TooltipUtils:SetText(tooltip, L.DESTROY)
+        TooltipUtils:AddLine(tooltip, Colors.Gold(L.CLICK_TO_DESTROY_MANUALLY))
       end
     }
   },

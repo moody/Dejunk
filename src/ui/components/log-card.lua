@@ -15,7 +15,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 --- @field getValueText fun(entry: LogEntry): string Returns the value at the right of the link.
 --- @field getSubtext fun(entry: LogEntry): string Returns the small text at the left of the second line, with its own colors. Called again when the time changes.
 --- @field getTimeText fun(entry: LogEntry): string Returns the small grey text at the right of the second line. Called again when the time changes.
---- @field onUpdateTooltip? fun(entry: LogEntry, tooltip: Tooltip) Shown while hovering the card.
+--- @field onUpdateTooltip? fun(entry: LogEntry, tooltip: GameTooltip) Shown while hovering the card.
 
 -- =============================================================================
 -- ComponentFactory - LogCard
@@ -61,7 +61,7 @@ function ComponentFactory:LogCard(options)
         frameType = "Button",
         tooltipAnchor = "ANCHOR_LEFT",
 
-        --- @param tooltip Tooltip
+        --- @param tooltip GameTooltip
         onUpdateTooltip = function(_, tooltip)
           if entry and options.onUpdateTooltip then
             options.onUpdateTooltip(entry, tooltip)

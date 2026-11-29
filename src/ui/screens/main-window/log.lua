@@ -180,7 +180,7 @@ end
 
 --- Fills the tooltip with the item.
 --- @param entry LogEntry
---- @param tooltip Tooltip
+--- @param tooltip GameTooltip
 local function updateTooltip(entry, tooltip)
   tooltip:SetHyperlink(entry.attempt.item.link)
 end

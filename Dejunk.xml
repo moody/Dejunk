@@ -76,7 +76,7 @@
   <Script file="src\ui\item-tooltip.lua"/>
   <Script file="src\ui\minimap-icon.lua"/>
   <Script file="src\ui\popup.lua"/>
-  <Script file="src\ui\tooltip.lua"/>
+  <Script file="src\ui\tooltip-utils.lua"/>
 
   <!-- UI Widgets -->
   <Script file="src\ui\widgets\widgets.lua"/>

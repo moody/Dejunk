@@ -6,6 +6,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 local EquipmentTypes = Addon:GetModule("EquipmentTypes")
 local L = Addon:GetModule("Locale")
 local StateManager = Addon:GetModule("StateManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 --- @class OptionsBuilder
@@ -55,8 +56,8 @@ local function addChoiceLine(self, labelText, choices, get, set)
       set = function(checked) if checked then set(choice.value) end end,
       onUpdateTooltip = choice.tooltipText and function(chip, tooltip)
         tooltip:SetOwner(chip, "ANCHOR_RIGHT")
-        tooltip:SetText(choice.text)
-        tooltip:AddLine(choice.tooltipText)
+        TooltipUtils:SetText(tooltip, choice.text)
+        TooltipUtils:AddLine(tooltip, choice.tooltipText)
       end
     }
   end
@@ -179,8 +180,8 @@ local function addTypesLine(self, getState, mergeAction)
       set = function(value) StateManager:Dispatch(mergeAction({ types = { [itemType.key] = value } })) end,
       onUpdateTooltip = function(chip, tooltip)
         tooltip:SetOwner(chip, "ANCHOR_RIGHT")
-        tooltip:SetText(itemType.text)
-        tooltip:AddLine(itemType.tooltipText)
+        TooltipUtils:SetText(tooltip, itemType.text)
+        TooltipUtils:AddLine(tooltip, itemType.tooltipText)
       end
     }
   end

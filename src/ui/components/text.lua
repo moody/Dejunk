@@ -1,7 +1,8 @@
 local Addon = select(2, ...) ---@type Addon
 local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
-local Tooltip = Addon:GetModule("Tooltip")
+local GameTooltip = B.Frames.GameTooltip
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 
 --- @class ComponentFactory
 local ComponentFactory = Addon:GetModule("ComponentFactory")
@@ -59,13 +60,13 @@ function ComponentFactory:Text(options)
       if options.truncationTooltip ~= false then
         fontString:SetScript("OnEnter", function(self)
           if self:IsTruncated() then
-            Tooltip:SetOwner(self, "ANCHOR_TOP")
-            Tooltip:SetText(self:GetText())
-            Tooltip:Show()
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            TooltipUtils:SetText(GameTooltip, self:GetText())
+            GameTooltip:Show()
           end
         end)
         fontString:SetScript("OnLeave", function(self)
-          if self:IsTruncated() then Tooltip:Hide() end
+          if self:IsTruncated() then GameTooltip:Hide() end
         end)
       end
 

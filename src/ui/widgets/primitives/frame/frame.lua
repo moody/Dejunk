@@ -2,7 +2,7 @@ local Addon = select(2, ...) ---@type Addon
 local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local FrameWidgetEvents = Addon:GetModule("FrameWidgetEvents")
-local Tooltip = Addon:GetModule("Tooltip")
+local GameTooltip = B.Frames.GameTooltip
 
 --- @class Widgets
 local Widgets = Addon:GetModule("Widgets")
@@ -21,7 +21,7 @@ local Widgets = Addon:GetModule("Widgets")
 --- @field frameStrata? FrameStrata
 --- @field clipChildren? boolean Defaults to `true`.
 --- @field backdrop? boolean Defaults to `true`. Without one, the frame has no backdrop methods.
---- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: Tooltip) Shows a tooltip while the frame is hovered.
+--- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: GameTooltip) Shows a tooltip while the frame is hovered.
 --- @field tooltipAnchor? TooltipAnchor Where the tooltip is anchored to the frame. Defaults to `ANCHOR_TOP`.
 --- @field enableClickHandling? boolean Adds a `SetClickHandler()` method.
 --- @field enableDragging? boolean Lets the frame be dragged, and raises it above other frames when shown or clicked.
@@ -150,13 +150,13 @@ function Widgets:Frame(options)
   if options.onUpdateTooltip then
     -- GameTooltip's `OnUpdate` script will call this function every 0.2 seconds.
     function frame:UpdateTooltip()
-      Tooltip:SetOwner(self, options.tooltipAnchor or "ANCHOR_TOP")
-      options.onUpdateTooltip(self, Tooltip)
-      Tooltip:Show()
+      GameTooltip:SetOwner(self, options.tooltipAnchor or "ANCHOR_TOP")
+      options.onUpdateTooltip(self, GameTooltip)
+      GameTooltip:Show()
     end
 
     frame:SetScript("OnEnter", frame.UpdateTooltip)
-    frame:SetScript("OnLeave", function() Tooltip:Hide() end)
+    frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
   end
 
   -- Click handling.

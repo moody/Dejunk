@@ -4,6 +4,7 @@ local Colors = Addon:GetModule("Colors")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
 local L = Addon:GetModule("Locale")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 --- @class ComponentFactory
@@ -48,8 +49,8 @@ function ComponentFactory:KeybindingCard(options)
           local key = options.get()
           if not key then return end
 
-          tooltip:SetText(B.Strings.KEY_BINDING_NAME_AND_KEY_TEXT:format(options.labelText, key))
-          tooltip:AddLine(B.Strings.KEY_BINDING_TOOLTIP_TEXT)
+          TooltipUtils:SetText(tooltip, B.Strings.KEY_BINDING_NAME_AND_KEY_TEXT:format(options.labelText, key))
+          TooltipUtils:AddLine(tooltip, B.Strings.KEY_BINDING_TOOLTIP_TEXT)
         end
       })
       frame:SetBackdropColor(Colors.White:GetRGBA(0.03))

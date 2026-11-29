@@ -1,6 +1,7 @@
 local Addon = select(2, ...) ---@type Addon
 local B = Addon:GetModule("Blizzard")
 local L = Addon:GetModule("Locale")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 
 --- @class Widgets
 local Widgets = Addon:GetModule("Widgets")
@@ -25,11 +26,11 @@ function Widgets:TextFrame(options)
   options.titleJustify = "CENTER"
 
   options.onUpdateTooltip = function(self, tooltip)
-    tooltip:SetText(options.titleText)
-    tooltip:AddLine(options.descriptionText)
-    tooltip:AddLine(" ")
-    tooltip:AddDoubleLine(L.LEFT_CLICK, L.SELECT_ALL)
-    tooltip:AddDoubleLine(L.RIGHT_CLICK, L.CLEAR)
+    TooltipUtils:SetText(tooltip, options.titleText)
+    TooltipUtils:AddLine(tooltip, options.descriptionText)
+    TooltipUtils:AddBlankLine(tooltip)
+    TooltipUtils:AddDoubleLine(tooltip, L.LEFT_CLICK, L.SELECT_ALL)
+    TooltipUtils:AddDoubleLine(tooltip, L.RIGHT_CLICK, L.CLEAR)
   end
 
   --- @class TextFrameWidget : ScrollableTitleFrameWidget

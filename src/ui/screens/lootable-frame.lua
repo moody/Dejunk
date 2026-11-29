@@ -9,6 +9,7 @@ local EventManager = Addon:GetModule("EventManager")
 local Items = Addon:GetModule("Items")
 local L = Addon:GetModule("Locale")
 local StateManager = Addon:GetModule("StateManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 --- @class LootableFrame
@@ -92,8 +93,8 @@ Components.ItemList = Components.LootablePanel:AttachComponent(ComponentFactory:
 
   onUpdateItemTooltip = function(item, tooltip)
     tooltip:SetBagItem(item.bag, item.slot)
-    tooltip:AddLine(" ")
-    tooltip:AddDoubleLine(L.LEFT_CLICK, L.LOOT)
+    TooltipUtils:AddBlankLine(tooltip)
+    TooltipUtils:AddDoubleLine(tooltip, L.LEFT_CLICK, L.LOOT)
   end,
 
   onItemClick = function(item, button)
@@ -112,8 +113,8 @@ Components.ItemList = Components.LootablePanel:AttachComponent(ComponentFactory:
       highlightColor = Colors.Yellow,
       onClick = function(item) ignoredItemIds[item.id] = true end,
       onUpdateTooltip = function(_, tooltip)
-        tooltip:SetText(L.IGNORE)
-        tooltip:AddLine(L.IGNORE_LOOTABLE_ITEM_TOOLTIP)
+        TooltipUtils:SetText(tooltip, L.IGNORE)
+        TooltipUtils:AddLine(tooltip, L.IGNORE_LOOTABLE_ITEM_TOOLTIP)
       end
     }
   }

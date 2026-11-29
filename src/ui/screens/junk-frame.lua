@@ -16,6 +16,7 @@ local Lists = Addon:GetModule("Lists")
 local MainWindow = Addon:GetModule("MainWindow")
 local Seller = Addon:GetModule("Seller")
 local StateManager = Addon:GetModule("StateManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 --- @class JunkFrame
@@ -113,18 +114,20 @@ Components.ItemsPanel = Components.Content:AttachComponent(ComponentFactory:Titl
   titleText = Colors.White(L.JUNK_ITEMS),
 
   onUpdateTooltip = function(_, tooltip)
-    tooltip:SetText(L.JUNK_ITEMS)
-    tooltip:AddLine(L.JUNK_FRAME_TOOLTIP:format(
+    TooltipUtils:SetText(tooltip, L.JUNK_ITEMS)
+    TooltipUtils:AddLine(tooltip, L.JUNK_FRAME_TOOLTIP:format(
       Lists.ProfileInclusions.name,
       Lists.GlobalInclusions.name,
       Colors.White(B.Strings.SHIFT_KEY_TEXT)
     ))
-    tooltip:AddLine(" ")
-    tooltip:AddDoubleLine(
+    TooltipUtils:AddBlankLine(tooltip)
+    TooltipUtils:AddDoubleLine(
+      tooltip,
       Addon:Concat("+", B.Strings.CTRL_KEY_TEXT, B.Strings.ALT_KEY_TEXT, L.RIGHT_CLICK),
       L.ADD_ALL_TO_LIST:format(Lists.ProfileExclusions.name)
     )
-    tooltip:AddDoubleLine(
+    TooltipUtils:AddDoubleLine(
+      tooltip,
       Addon:Concat("+", B.Strings.CTRL_KEY_TEXT, B.Strings.ALT_KEY_TEXT, B.Strings.SHIFT_KEY_TEXT, L.RIGHT_CLICK),
       L.ADD_ALL_TO_LIST:format(Lists.GlobalExclusions.name)
     )
@@ -162,21 +165,21 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
         local isJunk, reason = false, cannotSellReason
         if not cannotSellReason then isJunk, reason = JunkItemsCache:IsSellableJunkItem(item) end
 
-        tooltip:SetText(L.SELL)
+        TooltipUtils:SetText(tooltip, L.SELL)
         if not Items:IsItemSellable(item) then
-          tooltip:AddLine(Colors.Grey(L.CANNOT_SELL_THIS_ITEM))
+          TooltipUtils:AddLine(tooltip, Colors.Grey(L.CANNOT_SELL_THIS_ITEM))
         elseif not B.Merchant:IsOpen() then
-          tooltip:AddLine(Colors.Grey(L.CANNOT_SELL_WITHOUT_MERCHANT))
+          TooltipUtils:AddLine(tooltip, Colors.Grey(L.CANNOT_SELL_WITHOUT_MERCHANT))
         elseif cannotSellReason then
-          tooltip:AddLine(Colors.Grey(L.CANNOT_SELL_THIS_ITEM_NOW))
+          TooltipUtils:AddLine(tooltip, Colors.Grey(L.CANNOT_SELL_THIS_ITEM_NOW))
         else
-          tooltip:AddLine(Colors.Gold(L.CLICK_TO_SELL_MANUALLY))
+          TooltipUtils:AddLine(tooltip, Colors.Gold(L.CLICK_TO_SELL_MANUALLY))
         end
 
         local heading, reasonLine = ItemTooltip:GetSellLines(isJunk, reason)
-        tooltip:AddLine(" ")
-        tooltip:AddLine(heading)
-        tooltip:AddLine(reasonLine)
+        TooltipUtils:AddBlankLine(tooltip)
+        TooltipUtils:AddLine(tooltip, heading)
+        TooltipUtils:AddLine(tooltip, reasonLine)
       end
     },
     -- Exclude button.
@@ -188,9 +191,10 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
         list:Add(item.id)
       end,
       onUpdateTooltip = function(_, tooltip)
-        tooltip:SetText(L.EXCLUDE)
-        tooltip:AddDoubleLine(L.LEFT_CLICK, L.ADD_TO_LIST:format(Lists.ProfileExclusions.name))
-        tooltip:AddDoubleLine(
+        TooltipUtils:SetText(tooltip, L.EXCLUDE)
+        TooltipUtils:AddDoubleLine(tooltip, L.LEFT_CLICK, L.ADD_TO_LIST:format(Lists.ProfileExclusions.name))
+        TooltipUtils:AddDoubleLine(
+          tooltip,
           Addon:Concat("+", B.Strings.SHIFT_KEY_TEXT, L.LEFT_CLICK),
           L.ADD_TO_LIST:format(Lists.GlobalExclusions.name)
         )
@@ -207,17 +211,17 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
         local isJunk, reason = false, L.ITEM_CANNOT_BE_DESTROYED
         if isDestroyable then isJunk, reason = JunkItemsCache:IsDestroyableJunkItem(item) end
 
-        tooltip:SetText(L.DESTROY)
+        TooltipUtils:SetText(tooltip, L.DESTROY)
         if isDestroyable then
-          tooltip:AddLine(Colors.Gold(L.CLICK_TO_DESTROY_MANUALLY))
+          TooltipUtils:AddLine(tooltip, Colors.Gold(L.CLICK_TO_DESTROY_MANUALLY))
         else
-          tooltip:AddLine(Colors.Grey(L.CANNOT_DESTROY_THIS_ITEM))
+          TooltipUtils:AddLine(tooltip, Colors.Grey(L.CANNOT_DESTROY_THIS_ITEM))
         end
 
         local heading, reasonLine = ItemTooltip:GetDestroyLines(isJunk, reason)
-        tooltip:AddLine(" ")
-        tooltip:AddLine(heading)
-        tooltip:AddLine(reasonLine)
+        TooltipUtils:AddBlankLine(tooltip)
+        TooltipUtils:AddLine(tooltip, heading)
+        TooltipUtils:AddLine(tooltip, reasonLine)
       end
     }
   },

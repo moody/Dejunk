@@ -13,7 +13,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 --- @class TitledPanelComponentOptions
 --- @field titleText string
 --- @field titleJustify? "LEFT" | "CENTER" | "RIGHT" Defaults to `CENTER`.
---- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: Tooltip) Shown while hovering the title bar.
+--- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: GameTooltip) Shown while hovering the title bar.
 --- @field onClick? fun(button: string) Called when the title bar is clicked with the left or right button.
 
 --- @class TitledPanelFooterOptions

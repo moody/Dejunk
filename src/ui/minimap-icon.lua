@@ -6,13 +6,14 @@ local Colors = Addon:GetModule("Colors")
 local Commands = Addon:GetModule("Commands")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
+local GameTooltip = B.Frames.GameTooltip
 local JunkItemsCache = Addon:GetModule("JunkItemsCache")
 local L = Addon:GetModule("Locale")
 local LDB = Addon:GetLibrary("LDB") ---@type LibDataBroker-1.1
 local LDBIcon = Addon:GetLibrary("LDBIcon") ---@type LibDBIcon-1.0
 local StateManager = Addon:GetModule("StateManager")
 local TickerManager = Addon:GetModule("TickerManager")
-local Tooltip = Addon:GetModule("Tooltip")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 
 --- @class MinimapIcon
 local MinimapIcon = Addon:GetModule("MinimapIcon")
@@ -33,37 +34,39 @@ end
 
 --- @param frame Frame
 local function onUpdateTooltip(frame)
-  Tooltip:ClearLines()
+  GameTooltip:ClearLines()
 
   if B.Keys:IsAltDown() then
     local item = JunkItemsCache:GetNextDestroyableJunkItem()
     if item then
-      Tooltip:SetBagItem(item.bag, item.slot)
-      Tooltip:AddLine(" ")
-      Tooltip:AddDoubleLine(L.RIGHT_CLICK, Colors.Red(L.DESTROY))
-      Tooltip:Show()
+      GameTooltip:SetBagItem(item.bag, item.slot)
+      TooltipUtils:AddBlankLine(GameTooltip)
+      TooltipUtils:AddDoubleLine(GameTooltip, L.RIGHT_CLICK, Colors.Red(L.DESTROY))
+      GameTooltip:Show()
       return
     end
 
-    Tooltip:AddLine(Colors.White(L.NO_JUNK_ITEMS_TO_DESTROY))
-    Tooltip:Show()
+    TooltipUtils:AddLine(GameTooltip, Colors.White(L.NO_JUNK_ITEMS_TO_DESTROY))
+    GameTooltip:Show()
     return
   end
 
-  Tooltip:AddDoubleLine(Colors.Blue(ADDON_NAME), Colors.Grey(Addon.VERSION))
-  Tooltip:AddLine(" ")
-  Tooltip:AddDoubleLine(
+  TooltipUtils:AddDoubleLine(GameTooltip, Colors.Blue(ADDON_NAME), Colors.Grey(Addon.VERSION))
+  TooltipUtils:AddBlankLine(GameTooltip)
+  TooltipUtils:AddDoubleLine(
+    GameTooltip,
     Colors.Yellow(L.JUNK_ITEMS) .. " " .. JunkItemsCache:GetNumJunkItemsText(),
     B.Money:GetCoinText(JunkItemsCache:GetTotalJunkPrice())
   )
-  Tooltip:AddLine(" ")
-  Tooltip:AddDoubleLine(Colors.Gold(L.LEFT_CLICK), L.TOGGLE_MAIN_WINDOW)
-  Tooltip:AddDoubleLine(Colors.Gold(L.RIGHT_CLICK), L.TOGGLE_JUNK_FRAME)
-  Tooltip:AddDoubleLine(
+  TooltipUtils:AddBlankLine(GameTooltip)
+  TooltipUtils:AddDoubleLine(GameTooltip, Colors.Gold(L.LEFT_CLICK), L.TOGGLE_MAIN_WINDOW)
+  TooltipUtils:AddDoubleLine(GameTooltip, Colors.Gold(L.RIGHT_CLICK), L.TOGGLE_JUNK_FRAME)
+  TooltipUtils:AddDoubleLine(
+    GameTooltip,
     Colors.Gold(Addon:Concat("+", B.Strings.ALT_KEY_TEXT, L.RIGHT_CLICK)),
     Colors.Red(L.DESTROY_NEXT_ITEM)
   )
-  Tooltip:Show()
+  GameTooltip:Show()
 end
 
 -- =============================================================================
@@ -89,14 +92,14 @@ EventManager:Once(E.StoreCreated, function()
     --- @param frame Frame|any
     OnEnter = function(frame)
       -- Tooltip will repeatedly call `UpdateTooltip()` on the frame when passed to `SetOwner()`.
-      Tooltip:SetOwner(frame, "ANCHOR_NONE")
-      Tooltip:SetPoint(getAnchors(frame))
+      GameTooltip:SetOwner(frame, "ANCHOR_NONE")
+      GameTooltip:SetPoint(getAnchors(frame))
       frame.UpdateTooltip = onUpdateTooltip
       frame:UpdateTooltip()
     end,
 
     OnLeave = function()
-      Tooltip:Hide()
+      GameTooltip:Hide()
     end,
   })
 

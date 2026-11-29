@@ -15,6 +15,7 @@ local MainWindowLog = Addon:GetModule("MainWindowLog")
 local MainWindowOptions = Addon:GetModule("MainWindowOptions")
 local StateManager = Addon:GetModule("StateManager")
 local TickerManager = Addon:GetModule("TickerManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 --- @class MainWindow
@@ -333,7 +334,7 @@ local footerRow = Components.Root:AddRow({
 --- @field getValue fun(): any Returns what the text shows. Called every tick; the text is rebuilt when it changes.
 --- @field formatText fun(value: any): string Returns the text for the value. It is grey unless it sets its own colors.
 --- @field onClick fun() Called when the segment is clicked. The segment highlights while hovered.
---- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: Tooltip) Shown while hovering the segment.
+--- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: GameTooltip) Shown while hovering the segment.
 
 --- Adds a segment to the footer with one line of text, which is cut short when it does not fit.
 --- @param options FooterSegmentOptions
@@ -408,10 +409,10 @@ addFooterSegment({
   onClick = function() JunkFrame:Toggle() end,
 
   --- Spells out the two counts.
-  --- @param tooltip Tooltip
+  --- @param tooltip GameTooltip
   onUpdateTooltip = function(_, tooltip)
     local numSellable, numDestroyable = JunkItemsCache:GetNumJunkItems()
-    tooltip:AddLine(L.JUNK_ITEMS_COUNTS:format(Colors.White(numSellable), Colors.Red(numDestroyable)))
+    TooltipUtils:AddLine(tooltip, L.JUNK_ITEMS_COUNTS:format(Colors.White(numSellable), Colors.Red(numDestroyable)))
   end
 })
 

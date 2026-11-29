@@ -10,6 +10,7 @@ local L = Addon:GetModule("Locale")
 local Popup = Addon:GetModule("Popup")
 local ProfileSummaries = Addon:GetModule("ProfileSummaries")
 local StateManager = Addon:GetModule("StateManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 --- @class MainWindowOptions
@@ -230,13 +231,13 @@ function MainWindowOptions:CreateProfilesPanel()
         onReset = resetProfile,
         onDelete = deleteProfile,
         onUpdateTooltip = function(profile, tooltip)
-          tooltip:SetText(profile.name)
+          TooltipUtils:SetText(tooltip, profile.name)
 
-          for _, line in ipairs(getTooltipLines(profile)) do tooltip:AddLine(line) end
+          for _, line in ipairs(getTooltipLines(profile)) do TooltipUtils:AddLine(tooltip, line) end
 
           if not isActiveProfile(profile) then
-            tooltip:AddLine(" ")
-            tooltip:AddDoubleLine(L.LEFT_CLICK, L.ACTIVATE)
+            TooltipUtils:AddBlankLine(tooltip)
+            TooltipUtils:AddDoubleLine(tooltip, L.LEFT_CLICK, L.ACTIVATE)
           end
         end
       })

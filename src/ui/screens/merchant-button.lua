@@ -9,6 +9,7 @@ local JunkItemsCache = Addon:GetModule("JunkItemsCache")
 local L = Addon:GetModule("Locale")
 local StateManager = Addon:GetModule("StateManager")
 local TickerManager = Addon:GetModule("TickerManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 -- ============================================================================
@@ -41,27 +42,29 @@ local rootComponent = Addon.Waffle:Flex({
           local item = JunkItemsCache:GetNextDestroyableJunkItem()
           if item then
             tooltip:SetBagItem(item.bag, item.slot)
-            tooltip:AddLine(" ")
-            tooltip:AddDoubleLine(L.RIGHT_CLICK, Colors.Red(L.DESTROY))
+            TooltipUtils:AddBlankLine(tooltip)
+            TooltipUtils:AddDoubleLine(tooltip, L.RIGHT_CLICK, Colors.Red(L.DESTROY))
             tooltip:Show()
             return
           end
 
-          tooltip:AddLine(Colors.White(L.NO_JUNK_ITEMS_TO_DESTROY))
+          TooltipUtils:AddLine(tooltip, Colors.White(L.NO_JUNK_ITEMS_TO_DESTROY))
           tooltip:Show()
           return
         end
 
-        tooltip:AddDoubleLine(Colors.Blue(ADDON_NAME), Colors.Grey(Addon.VERSION))
-        tooltip:AddLine(" ")
-        tooltip:AddDoubleLine(
+        TooltipUtils:AddDoubleLine(tooltip, Colors.Blue(ADDON_NAME), Colors.Grey(Addon.VERSION))
+        TooltipUtils:AddBlankLine(tooltip)
+        TooltipUtils:AddDoubleLine(
+          tooltip,
           Colors.Yellow(L.JUNK_ITEMS) .. " " .. JunkItemsCache:GetNumJunkItemsText(),
           B.Money:GetCoinText(JunkItemsCache:GetTotalJunkPrice())
         )
-        tooltip:AddLine(" ")
-        tooltip:AddDoubleLine(Colors.Gold(L.LEFT_CLICK), L.START_SELLING)
-        tooltip:AddDoubleLine(Colors.Gold(L.RIGHT_CLICK), L.TOGGLE_JUNK_FRAME)
-        tooltip:AddDoubleLine(
+        TooltipUtils:AddBlankLine(tooltip)
+        TooltipUtils:AddDoubleLine(tooltip, Colors.Gold(L.LEFT_CLICK), L.START_SELLING)
+        TooltipUtils:AddDoubleLine(tooltip, Colors.Gold(L.RIGHT_CLICK), L.TOGGLE_JUNK_FRAME)
+        TooltipUtils:AddDoubleLine(
+          tooltip,
           Colors.Gold(Addon:Concat("+", B.Strings.ALT_KEY_TEXT, L.RIGHT_CLICK)),
           Colors.Red(L.DESTROY_NEXT_ITEM)
         )

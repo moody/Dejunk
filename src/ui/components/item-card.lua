@@ -17,7 +17,7 @@ local DEFAULT_ICON_SIZE = 24
 --- @field icon string Texture of the icon.
 --- @field highlightColor Color Fill color while hovered.
 --- @field onClick fun(item: BagItem | ListItem) Called when the button is clicked.
---- @field onUpdateTooltip? fun(item: BagItem | ListItem, tooltip: Tooltip) Shown while hovering the button.
+--- @field onUpdateTooltip? fun(item: BagItem | ListItem, tooltip: GameTooltip) Shown while hovering the button.
 --- @field isActive? fun(item: BagItem | ListItem): boolean Inactive buttons are dimmed and ignore clicks, but still take the mouse. Defaults to always active.
 
 --- @class ItemCardComponentOptions
@@ -26,7 +26,7 @@ local DEFAULT_ICON_SIZE = 24
 --- @field isIconDesaturated? fun(item: BagItem | ListItem): boolean Returns `true` to show the item's icon in black and white. Called on every `SetItem()`.
 --- @field fontObject? Font Font of the link. Defaults to `B.FontObjects.Normal`.
 --- @field iconButtons? ItemCardIconButtonOptions[] Adds a button at the right edge for each entry, the full height of the card.
---- @field onUpdateTooltip? fun(item: BagItem | ListItem, tooltip: Tooltip) Shown while hovering the card. Defaults to the item's tooltip.
+--- @field onUpdateTooltip? fun(item: BagItem | ListItem, tooltip: GameTooltip) Shown while hovering the card. Defaults to the item's tooltip.
 --- @field onClick? fun(item: BagItem | ListItem, button: string) Called when the card is clicked with the left or right button.
 
 -- =============================================================================
@@ -83,7 +83,7 @@ function ComponentFactory:ItemCard(options)
         tooltipAnchor = "ANCHOR_RIGHT",
         propagateWhenDisabled = true,
 
-        --- @param tooltip Tooltip
+        --- @param tooltip GameTooltip
         onUpdateTooltip = function(self, tooltip)
           if not item or not self:GetEventValue("ENABLED") then
             tooltip:Hide()
