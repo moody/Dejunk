@@ -139,8 +139,8 @@ end
 do
   local show = newTextInputPopup("DEJUNK_GET_INTEGER_POPUP", function(value)
     local value = tonumber(value or "", 10)
-    local isInt = type(value) == "number" and value == floor(value)
-    return isInt and floor(value) or nil
+    local isInt = type(value) == "number" and value == math.floor(value)
+    return isInt and math.floor(value) or nil
   end)
 
   --- Shows a popup requiring a valid integer input.
