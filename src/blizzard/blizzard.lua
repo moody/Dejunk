@@ -116,6 +116,7 @@ local GetNormalizedRealmName = GetNormalizedRealmName or throw("GetNormalizedRea
 local GetTime = GetTime or throw("GetTime")
 local GetUnitName = GetUnitName or throw("GetUnitName")
 local InCombatLockdown = InCombatLockdown or throw("InCombatLockdown")
+local Settings = Settings or throw("Settings")
 local SlashCmdList = SlashCmdList or throw("SlashCmdList")
 local UISpecialFrames = UISpecialFrames or throw("UISpecialFrames")
 local UnitName = UnitName or throw("UnitName")
@@ -1161,6 +1162,15 @@ end
 --- @param frameName string
 function B.Utils:RegisterSpecialFrame(frameName)
   table.insert(UISpecialFrames, frameName)
+end
+
+--- Adds a page to the game's AddOns options, showing the given frame.
+--- @param frame Frame
+--- @param name string Shown in the AddOns list. Also the page's ID.
+function B.Utils:RegisterAddOnCategory(frame, name)
+  local category = Settings.RegisterCanvasLayoutCategory(frame, name)
+  category.ID = name
+  Settings.RegisterAddOnCategory(category)
 end
 
 --- Returns `true` while the game blocks protected actions, such as changing
