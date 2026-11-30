@@ -9,10 +9,15 @@ local Mocks = require("test/mocks")
 -- ============================================================================
 
 local Context = Harness:NewContext()
-Context:SetModule("Blizzard", {
+local Blizzard = {
   Frames = { UIParent = Mocks:CreateFrame() },
   Utils = { CreateFrame = function(_, frameType, _, parent) return Mocks:CreateFrame(frameType, parent) end }
-})
+}
+Context:SetModule("Blizzard", Blizzard)
+
+-- Every color gives the same RGBA, since the tests do not look at the backdrop colors.
+local color = { GetRGBA = function() return 0, 0, 0, 1 end }
+Context:SetModule("Colors", { Backdrop = color, Black = color })
 
 Context:Load("src/ui/widgets/primitives/frame/frame-event-state.lua")
 Context:Load("src/ui/widgets/primitives/frame/frame-events.lua")
@@ -146,4 +151,26 @@ do
 
   frame:FireEvent("ENABLED", true)
   assertPropagation(frame, "BLOCKS")
+end
+
+-- ============================================================================
+-- Tests - Widgets:Frame() backdrop
+-- ============================================================================
+
+-- Test: a frame has a backdrop by default, so it is created with the backdrop template.
+do
+  local CreateFrameStub = Mocks:CreateSpy(Blizzard.Utils):Stub("CreateFrame"):Returns(Mocks:CreateFrame())
+
+  Widgets:Frame({ name = "TestFrame" })
+
+  assert(CreateFrameStub.calls[1][4] == "BackdropTemplate")
+end
+
+-- Test: a frame with `backdrop = false` is created without a template.
+do
+  local CreateFrameStub = Mocks:CreateSpy(Blizzard.Utils):Stub("CreateFrame"):Returns(Mocks:CreateFrame())
+
+  Widgets:Frame({ name = "TestFrame", backdrop = false })
+
+  assert(CreateFrameStub.calls[1][4] == nil)
 end

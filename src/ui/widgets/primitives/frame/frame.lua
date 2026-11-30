@@ -100,11 +100,14 @@ end
 --- @param options FrameWidgetOptions
 --- @return FrameWidget frame
 function Widgets:Frame(options)
+  local hasBackdrop = options.backdrop ~= false
+
   --- @class FrameWidget : Frame, BackdropTemplate
   local frame = B.Utils:CreateFrame(
     options.frameType or "Frame",
     options.name or Widgets:GetUniqueName("Frame"),
-    options.parent or B.Frames.UIParent
+    options.parent or B.Frames.UIParent,
+    hasBackdrop and "BackdropTemplate" or nil
   )
 
   -- Events.
@@ -128,8 +131,7 @@ function Widgets:Frame(options)
   frame:SetClipsChildren(options.clipChildren ~= false)
 
   -- Backdrop.
-  if options.backdrop ~= false then
-    Mixin(frame, BackdropTemplateMixin)
+  if hasBackdrop then
     frame:SetBackdrop(self.BORDER_BACKDROP)
     frame:SetBackdropColor(Colors.Backdrop:GetRGBA(0.95))
     frame:SetBackdropBorderColor(Colors.Black:GetRGBA(1))

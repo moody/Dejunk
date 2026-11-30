@@ -57,6 +57,12 @@ function Mocks:CreateFrame(frameType, parent)
 
   function MockFrame:SetClipsChildren() end
 
+  function MockFrame:SetBackdrop() end
+
+  function MockFrame:SetBackdropColor() end
+
+  function MockFrame:SetBackdropBorderColor() end
+
   function MockFrame:SetWidth() end
 
   function MockFrame:SetHeight() end
