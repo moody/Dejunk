@@ -17,7 +17,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 --- @field width integer
 --- @field height integer
 --- @field titleText string
---- @field isSpecialFrame? boolean Registers with `UISpecialFrames` so ESC closes it. Defaults to `true`.
+--- @field isSpecialFrame? boolean Closes when Escape is pressed. Defaults to `true`.
 --- @field frameStrata? FrameStrata Defaults to `HIGH`.
 --- @field getPoint fun(): table Returns the point to apply.
 --- @field setPoint fun(point: table) Called with the point to save after dragging.
@@ -68,7 +68,7 @@ function ComponentFactory:Window(options)
       })
 
       if options.isSpecialFrame ~= false then
-        table.insert(UISpecialFrames, frame:GetName())
+        B.Utils:RegisterSpecialFrame(frame:GetName())
       end
 
       frame:Hide()

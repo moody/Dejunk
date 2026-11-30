@@ -117,6 +117,7 @@ local GetTime = GetTime or throw("GetTime")
 local GetUnitName = GetUnitName or throw("GetUnitName")
 local InCombatLockdown = InCombatLockdown or throw("InCombatLockdown")
 local SlashCmdList = SlashCmdList or throw("SlashCmdList")
+local UISpecialFrames = UISpecialFrames or throw("UISpecialFrames")
 local UnitName = UnitName or throw("UnitName")
 local time = time or throw("time")
 local fastrandom = fastrandom or throw("fastrandom")
@@ -1154,6 +1155,12 @@ end
 function B.Utils:RegisterSlashCommand(name, commands, handler)
   for i, command in ipairs(commands) do _G["SLASH_" .. name .. i] = command end
   SlashCmdList[name] = handler
+end
+
+--- Closes the frame with the given name when Escape is pressed.
+--- @param frameName string
+function B.Utils:RegisterSpecialFrame(frameName)
+  table.insert(UISpecialFrames, frameName)
 end
 
 --- Returns `true` while the game blocks protected actions, such as changing
