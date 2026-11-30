@@ -142,7 +142,7 @@ function Widgets:Frame(options)
   -- Points.
   if options.points then
     for _, point in ipairs(options.points) do
-      frame:SetPoint(SafeUnpack(point))
+      frame:SetPoint(unpack(point))
     end
   end
 
