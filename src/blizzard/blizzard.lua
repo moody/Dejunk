@@ -118,6 +118,7 @@ local GetUnitName = GetUnitName or throw("GetUnitName")
 local InCombatLockdown = InCombatLockdown or throw("InCombatLockdown")
 local SlashCmdList = SlashCmdList or throw("SlashCmdList")
 local UnitName = UnitName or throw("UnitName")
+local fastrandom = fastrandom or throw("fastrandom")
 
 -- =============================================================================
 -- Blizzard - Strings
@@ -1118,6 +1119,17 @@ function B.Utils:GetLatency(minLatency)
   local _, _, home, world = GetNetStats()
   local latency = math.max(home, world) * 0.001
   return math.max(latency, minLatency or 0.2)
+end
+
+--- Returns a 64-bit unique identifier.
+--- @return string
+function B.Utils:GetShortUID()
+  return ("%04x%04x%04x%04x"):format(
+    fastrandom(0, 0xFFFF),
+    fastrandom(0, 0xFFFF),
+    fastrandom(0, 0xFFFF),
+    fastrandom(0, 0xFFFF)
+  )
 end
 
 --- Returns the current time in seconds. It is the same for every call within a frame.

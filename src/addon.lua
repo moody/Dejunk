@@ -17,17 +17,6 @@ Addon.IS_DEBUG = false
 -- Addon - Methods
 -- ============================================================================
 
---- Returns a 64-bit unique identifier.
---- @return string
-function Addon:GetShortUID()
-  return ("%04x%04x%04x%04x"):format(
-    fastrandom(0, 0xFFFF),
-    fastrandom(0, 0xFFFF),
-    fastrandom(0, 0xFFFF),
-    fastrandom(0, 0xFFFF)
-  )
-end
-
 -- Addon:GetModule()
 do
   --- @type table<string, table>

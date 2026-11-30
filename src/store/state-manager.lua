@@ -141,7 +141,7 @@ end
 ---@param profileName? string
 ---@param sourceProfileId? string
 function StateManager:CreateNewProfile(profileName, sourceProfileId)
-  local profileId = Addon:GetShortUID()
+  local profileId = B.Utils:GetShortUID()
   local characterKey = B.Utils:GetCharacterKey()
   profileName = profileName or characterKey
   _Store:Dispatch({
