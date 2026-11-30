@@ -47,7 +47,7 @@ function Widgets:ScrollableTitleFrame(options)
 
   frame.slider:SetScript("OnValueChanged", function(self, value)
     local min, max = self:GetMinMaxValues()
-    frame.scrollFrame:SetVerticalScroll(Clamp(math.floor(value + 0.5), min, max))
+    frame.scrollFrame:SetVerticalScroll(Addon:Clamp(math.floor(value + 0.5), min, max))
   end)
 
   -- OnUpdate.

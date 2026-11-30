@@ -17,6 +17,15 @@ Addon.IS_DEBUG = false
 -- Addon - Methods
 -- ============================================================================
 
+--- Returns `value` limited to the range from `min` to `max`.
+--- @param value number
+--- @param min number
+--- @param max number
+--- @return number
+function Addon:Clamp(value, min, max)
+  return math.max(min, math.min(value, max))
+end
+
 -- Addon:GetModule()
 do
   --- @type table<string, table>
