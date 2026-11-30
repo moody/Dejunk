@@ -229,7 +229,7 @@ end
 --- `COUNT_INTERVAL_SECONDS`, unless the version changed.
 --- @return integer numSellable, integer numDestroyable
 function JunkItemsCache:GetNumJunkItems()
-  local now = B.Utils:GetTime()
+  local now = B.Utils:GetElapsedTime()
   local version = self:GetVersion()
 
   if version ~= Counts.version or now - Counts.time >= self.COUNT_INTERVAL_SECONDS then

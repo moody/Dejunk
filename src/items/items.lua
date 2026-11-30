@@ -106,7 +106,7 @@ end
 --- @param item BagItem
 --- @return boolean
 function Items:IsItemRefundable(item)
-  local now = B.Utils:GetTime()
+  local now = B.Utils:GetElapsedTime()
   if item.refundExpirationTime and item.refundExpirationTime > now then return true end
 
   local refundSeconds = B.Container:GetRefundSeconds(item.bag, item.slot)

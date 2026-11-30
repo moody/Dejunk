@@ -1,4 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
 local Items = Addon:GetModule("Items")
@@ -27,7 +28,7 @@ Logger.Outcomes = {
 --- @field attempt SellAttempt | DestroyAttempt
 --- @field outcome LogOutcome
 --- @field profileId string The active profile when the outcome was reported.
---- @field time integer When the outcome was reported, from `time()`.
+--- @field time integer When the outcome was reported, from `B.Utils:GetUnixTime()`.
 
 --- What was sold and destroyed this session. Only confirmed outcomes count, and the entry limit does not affect them.
 --- @class LogTotals
@@ -55,7 +56,7 @@ local function addEntry(attempt, outcome)
     attempt = attempt,
     outcome = outcome,
     profileId = StateManager:GetProfileState().id,
-    time = time()
+    time = B.Utils:GetUnixTime()
   }
 
   table.insert(entries, 1, entry)

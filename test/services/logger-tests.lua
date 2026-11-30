@@ -11,11 +11,11 @@ local TestGame = require("test/test-game")
 --- The ID of the active profile, unless a test changes it.
 local PROFILE_ID = "PROFILE"
 
---- The time that `time()` returns, unless a test changes it.
+--- The time that `B.Utils:GetUnixTime()` returns, unless a test changes it.
 local TIME = 1000
 
 --- Returns `Logger`, a test game, and the spies of what it uses, from a new context. The active profile is named
---- `PROFILE_ID` and `time()` returns `TIME`. A test changes a stub with `GetStub()`.
+--- `PROFILE_ID` and `B.Utils:GetUnixTime()` returns `TIME`. A test changes a stub with `GetStub()`.
 --- @return Logger Logger
 --- @return TestGameInstance Game
 --- @return LoggerTestSpies spies
@@ -28,10 +28,8 @@ local function setupContext()
   StateManagerSpy:Stub("GetProfileState"):Returns({ id = PROFILE_ID })
   Context:SetModule("StateManager", StateManager)
 
-  local Globals = {}
-  local GlobalsSpy = Mocks:CreateSpy(Globals)
-  GlobalsSpy:Stub("time"):Returns(TIME)
-  Context:SetGlobal("time", Globals.time)
+  local UtilsSpy = Mocks:CreateSpy(Game.Blizzard.Utils)
+  UtilsSpy:Stub("GetUnixTime"):Returns(TIME)
 
   local Items = {}
   Mocks:CreateSpy(Items):Stub("GetStackPrice"):Invokes(function(_, item) return item.price * item.quantity end)
@@ -41,8 +39,8 @@ local function setupContext()
 
   --- @class LoggerTestSpies
   local spies = {
-    --- Stubs `time()`.
-    GlobalsSpy = GlobalsSpy,
+    --- Stubs `B.Utils:GetUnixTime()`.
+    UtilsSpy = UtilsSpy,
 
     --- Stubs `StateManager:GetProfileState()`.
     StateManagerSpy = StateManagerSpy
@@ -115,7 +113,7 @@ do
   Game.EventManager:Fire(Game.E.ConfirmedItemSold, createSellAttempt(10, 1))
 
   spies.StateManagerSpy:GetStub("GetProfileState"):Returns({ id = "OTHER_PROFILE" })
-  spies.GlobalsSpy:GetStub("time"):Returns(TIME + 60)
+  spies.UtilsSpy:GetStub("GetUnixTime"):Returns(TIME + 60)
 
   local entry = Logger:GetEntries()[1]
   assert(entry.profileId == PROFILE_ID)

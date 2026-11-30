@@ -19,7 +19,7 @@ function TestGame:New(context)
     --- @type { bag: integer, slot: integer, itemId: integer? }[]
     slots = {},
 
-    --- The time that `Blizzard.Utils:GetTime()` returns.
+    --- The time that `Blizzard.Utils:GetElapsedTime()` returns.
     time = 0,
 
     --- The seconds left to refund every item, or `nil` if it has no refund window.
@@ -86,7 +86,7 @@ function TestGame:New(context)
     return "Name", 10, "INVTYPE_HEAD", 100, 2, 1
   end)
   local UtilsSpy = Mocks:CreateSpy(Blizzard.Utils)
-  UtilsSpy:Stub("GetTime"):Invokes(function() return game.time end)
+  UtilsSpy:Stub("GetElapsedTime"):Invokes(function() return game.time end)
 
   context:SetModule("Blizzard", Blizzard)
 

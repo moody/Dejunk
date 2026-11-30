@@ -118,6 +118,7 @@ local GetUnitName = GetUnitName or throw("GetUnitName")
 local InCombatLockdown = InCombatLockdown or throw("InCombatLockdown")
 local SlashCmdList = SlashCmdList or throw("SlashCmdList")
 local UnitName = UnitName or throw("UnitName")
+local time = time or throw("time")
 local fastrandom = fastrandom or throw("fastrandom")
 
 -- =============================================================================
@@ -1132,10 +1133,18 @@ function B.Utils:GetShortUID()
   )
 end
 
---- Returns the current time in seconds. It is the same for every call within a frame.
+--- Returns the current time in seconds, for measuring intervals such as timeouts.
+--- It is the same for every call within a frame.
 --- @return number
-function B.Utils:GetTime()
+function B.Utils:GetElapsedTime()
   return GetTime()
+end
+
+--- Returns the current time in whole seconds since 1970, for timestamps that are kept or shown,
+--- such as a log entry's age.
+--- @return integer
+function B.Utils:GetUnixTime()
+  return time()
 end
 
 --- Registers a slash command.

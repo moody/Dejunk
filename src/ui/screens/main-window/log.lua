@@ -88,7 +88,7 @@ end
 --- @param entry LogEntry
 --- @return string
 local function getTimeText(entry)
-  local seconds = math.max(time() - entry.time, 0)
+  local seconds = math.max(B.Utils:GetUnixTime() - entry.time, 0)
 
   if seconds >= 3600 then
     return B.Strings.HOURS_ABBREVIATED_TEXT:format(math.floor(seconds / 3600))

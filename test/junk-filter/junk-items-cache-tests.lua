@@ -24,7 +24,7 @@ local function setupContext()
 
   local Blizzard = { Utils = {} }
   local BlizzardUtilsSpy = Mocks:CreateSpy(Blizzard.Utils)
-  BlizzardUtilsSpy:Stub("GetTime"):Returns(0)
+  BlizzardUtilsSpy:Stub("GetElapsedTime"):Returns(0)
 
   -- Each color wraps its text in `name[...]`.
   local Colors = {}
@@ -583,7 +583,7 @@ do
   assert(numDestroyable == 1)
 
   spies.ItemsSpy:GetStub("IsItemLocked"):Returns(true)
-  spies.BlizzardUtilsSpy:GetStub("GetTime"):Returns(JunkItemsCache.COUNT_INTERVAL_SECONDS - 0.01)
+  spies.BlizzardUtilsSpy:GetStub("GetElapsedTime"):Returns(JunkItemsCache.COUNT_INTERVAL_SECONDS - 0.01)
   numSellable, numDestroyable = JunkItemsCache:GetNumJunkItems()
 
   assert(numSellable == 1)
@@ -601,7 +601,7 @@ do
   assert(numDestroyable == 1)
 
   spies.ItemsSpy:GetStub("IsItemLocked"):Returns(true)
-  spies.BlizzardUtilsSpy:GetStub("GetTime"):Returns(JunkItemsCache.COUNT_INTERVAL_SECONDS)
+  spies.BlizzardUtilsSpy:GetStub("GetElapsedTime"):Returns(JunkItemsCache.COUNT_INTERVAL_SECONDS)
   numSellable, numDestroyable = JunkItemsCache:GetNumJunkItems()
 
   assert(numSellable == 0)

@@ -84,7 +84,7 @@ end
 --- even if `E.Wow.BagUpdateDelayed` does not arrive.
 --- @return boolean
 local function isBurstActive()
-  return burstStartTime ~= nil and B.Utils:GetTime() - burstStartTime < BagItemsCache.BURST_MAX_SECONDS
+  return burstStartTime ~= nil and B.Utils:GetElapsedTime() - burstStartTime < BagItemsCache.BURST_MAX_SECONDS
 end
 
 --- Returns the item cached for the `bag` and `slot`, if it exists.
@@ -140,7 +140,7 @@ local function updateCache()
       if item then
         setCachedItem(bag, slot, item)
       else
-        pending[BagItemsCache:GetSlotKey(bag, slot)] = B.Utils:GetTime() + BagItemsCache.PENDING_DEADLINE_SECONDS
+        pending[BagItemsCache:GetSlotKey(bag, slot)] = B.Utils:GetElapsedTime() + BagItemsCache.PENDING_DEADLINE_SECONDS
       end
     end
   end
@@ -151,7 +151,7 @@ end
 --- Retries the pending slots, and fires `BagsUpdated` if any were cached or dropped.
 local function updatePending()
   local anyResolved = false
-  local now = B.Utils:GetTime()
+  local now = B.Utils:GetElapsedTime()
 
   for key, deadline in pairs(pending) do
     local bag, slot = BagItemsCache:GetSlotFromKey(key)
@@ -171,7 +171,7 @@ end
 local function processWaiters()
   if #queuedWaiters == 0 then return end
 
-  local now = B.Utils:GetTime()
+  local now = B.Utils:GetElapsedTime()
   local isSettled = BagItemsCache:IsSettled()
 
   -- Collect first, so callbacks can add waiters.
@@ -195,7 +195,7 @@ end
 EventManager:Once(E.Wow.PlayerLogin, function()
   -- Starts a burst.
   EventManager:On(E.Wow.BagUpdate, function()
-    burstStartTime = burstStartTime or B.Utils:GetTime()
+    burstStartTime = burstStartTime or B.Utils:GetElapsedTime()
     markDirty()
   end)
 
@@ -270,7 +270,7 @@ end
 --- @param force? boolean Ends a burst in progress, so the cache can update right away.
 function BagItemsCache:WhenSettled(maxWait, callback, force)
   if force then burstStartTime = nil end
-  queuedWaiters[#queuedWaiters + 1] = { callback = callback, deadline = B.Utils:GetTime() + maxWait }
+  queuedWaiters[#queuedWaiters + 1] = { callback = callback, deadline = B.Utils:GetElapsedTime() + maxWait }
 end
 
 --- Returns an integer that identifies the given `bag` and `slot`, for use as a table key.
@@ -328,7 +328,7 @@ do
   --- @param slot integer
   --- @return BagItem? item
   function BagItemsCache:GetFreshItem(bag, slot)
-    local now = B.Utils:GetTime()
+    local now = B.Utils:GetElapsedTime()
 
     -- Refresh equipment sets once per frame.
     if now ~= lastRefreshTime then

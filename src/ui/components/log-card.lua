@@ -35,7 +35,7 @@ function ComponentFactory:LogCard(options)
   --- @type LogEntry?
   local shownEntry
 
-  --- The `time()` when the card last set the subtext and time.
+  --- The `B.Utils:GetUnixTime()` when the card last set the subtext and time.
   --- @type integer?
   local shownTime
 
@@ -152,7 +152,7 @@ function ComponentFactory:LogCard(options)
     if not hadEntry then refreshBackdrop() end
 
     -- The subtext and time depend on the current time, so they are set again when it changes.
-    local now = time()
+    local now = B.Utils:GetUnixTime()
     if newEntry ~= shownEntry or now ~= shownTime then
       shownTime = now
       subtextLabel:SetText(options.getSubtext(newEntry))
