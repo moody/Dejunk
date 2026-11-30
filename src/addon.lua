@@ -135,7 +135,7 @@ do
   --- @param ... any
   function Addon:Debug(...)
     if self.IS_DEBUG ~= true then return end
-    print(date("%H:%M:%S"), Colors.Red("[Debug]"), ...)
+    print(Colors.Red("[Debug]"), ...)
   end
 
   --- Dumps the given value.
