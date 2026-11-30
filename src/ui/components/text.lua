@@ -52,7 +52,7 @@ function ComponentFactory:Text(options)
       local fontName = fontObject:GetName()
 
       fontString = parent:CreateFontString(nil, "ARTWORK", fontName)
-      fontString:SetWordWrap(Addon:IfNil(options.wordWrap, true))
+      fontString:SetWordWrap(options.wordWrap ~= false)
       fontString:SetText(text)
 
       fontString:SetPropagateMouseClicks(true)

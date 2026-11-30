@@ -23,9 +23,9 @@ local Widgets = Addon:GetModule("Widgets")
 --- @return ButtonWidget frame
 function Widgets:Button(options)
   -- Defaults.
-  options.name = Addon:IfNil(options.name, Widgets:GetUniqueName("Button"))
+  options.name = options.name or Widgets:GetUniqueName("Button")
   options.frameType = "Button"
-  options.labelColor = Addon:IfNil(options.labelColor, Colors.Gold)
+  options.labelColor = options.labelColor or Colors.Gold
 
   ---@class ButtonWidget : FrameWidget, Button
   local frame = self:Frame(options)

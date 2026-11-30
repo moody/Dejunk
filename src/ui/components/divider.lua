@@ -22,9 +22,9 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 --- @return WaffleFlexComponent root
 function ComponentFactory:Divider(options)
   options = options or {}
-  options.orientation = Addon:IfNil(options.orientation, "HORIZONTAL")
-  options.color = Addon:IfNil(options.color, Colors.White)
-  options.alpha = Addon:IfNil(options.alpha, 0.08)
+  options.orientation = options.orientation or "HORIZONTAL"
+  options.color = options.color or Colors.White
+  options.alpha = options.alpha or 0.08
 
   local axis = (options.orientation == "VERTICAL") and "width" or "height"
 

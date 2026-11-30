@@ -90,16 +90,6 @@ do
   end
 end
 
---- Returns `value` if it is not nil; otherwise, returns `default`.
---- @generic T1, T2
---- @param value? T1
---- @param default T2
---- @return T1|T2 value
-function Addon:IfNil(value, default)
-  if value == nil then return default end
-  return value
-end
-
 -- Addon:IsBusy()
 do
   local Confirmer = Addon:GetModule("Confirmer")
