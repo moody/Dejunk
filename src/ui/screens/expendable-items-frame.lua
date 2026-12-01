@@ -117,6 +117,7 @@ Components.Root = ComponentFactory:Window({
   getPoint = function() return StateManager:GetGlobalState().points.expendableItemsFrame end,
   setPoint = function(point) StateManager:Dispatch(ActionCreators.Global.points.expendableItemsFrame.set(point)) end,
   onResetPoint = function() StateManager:Dispatch(ActionCreators.Global.points.expendableItemsFrame.reset()) end,
+  onHide = function() Components.ItemList:ScrollToTop() end,
   refresh = refreshComponents
 })
 
@@ -189,9 +190,8 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
 -- ExpendableItemsFrame
 -- ============================================================================
 
---- Shows the frame, scrolled to the cheapest item.
+--- Shows the frame.
 function ExpendableItemsFrame:Show()
-  Components.ItemList:ScrollToTop()
   Components.Root:SetVisibility("VISIBLE")
   Components.Root:Layout()
 end
@@ -256,18 +256,14 @@ function AutoShow:CheckBags()
   self.hadFreeSlots = B.Container:HasFreeSlots()
 
   if not self:IsSetTo("LOOT_BAGS_FULL") then return end
-  if hadFreeSlots and not self.hadFreeSlots and not Components.Root:IsVisible() then
-    ExpendableItemsFrame:Show()
-  end
+  if hadFreeSlots and not self.hadFreeSlots then ExpendableItemsFrame:Show() end
 end
 
---- Shows the frame if it is hidden and the game says the inventory is full.
+--- Shows the frame if the game says the inventory is full.
 --- @param message string
 function AutoShow:CheckError(message)
   if not self:IsSetTo("ERROR_INVENTORY_FULL") then return end
-  if message == B.Strings.INVENTORY_FULL_ERROR_TEXT and not Components.Root:IsVisible() then
-    ExpendableItemsFrame:Show()
-  end
+  if message == B.Strings.INVENTORY_FULL_ERROR_TEXT then ExpendableItemsFrame:Show() end
 end
 
 -- ============================================================================
