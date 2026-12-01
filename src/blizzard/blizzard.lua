@@ -41,6 +41,8 @@ local WrapTextInColorCode = WrapTextInColorCode or throw("WrapTextInColorCode")
 -- Container.
 local BACKPACK_CONTAINER = BACKPACK_CONTAINER or throw("BACKPACK_CONTAINER")
 local C_Container = C_Container or throw("C_Container")
+local BagItemSearchBox = BagItemSearchBox
+local ContainerFrameUtil_GetItemButtonAndContainer = ContainerFrameUtil_GetItemButtonAndContainer
 local GetContainerItemID = C_Container.GetContainerItemID or throw("C_Container.GetContainerItemID")
 local GetContainerItemInfo = C_Container.GetContainerItemInfo or throw("C_Container.GetContainerItemInfo")
 local GetContainerNumFreeSlots = C_Container.GetContainerNumFreeSlots or throw("C_Container.GetContainerNumFreeSlots")
@@ -460,11 +462,24 @@ function B.Container:GetItemId(bag, slot)
   return GetContainerItemID(bag, slot)
 end
 
---- Returns the number of slots in the bag, or `0` if there is no such bag.
+--- Returns the text in the game's bag search box, or an empty string if there is none.
+--- @return string
+function B.Container:GetSearchText()
+  return BagItemSearchBox and BagItemSearchBox:GetText() or ""
+end
+
+--- Returns the game's bag frame button for the slot, or `nil` if it is not shown.
 --- @param bag integer
---- @return integer numSlots
-function B.Container:GetNumSlots(bag)
-  return GetContainerNumSlots(bag)
+--- @param slot integer
+--- @return Frame?
+function B.Container:GetBagSlotFrame(bag, slot)
+  if ContainerFrameUtil_GetItemButtonAndContainer then
+    return (ContainerFrameUtil_GetItemButtonAndContainer(bag, slot))
+  end
+
+  local containerBag = bag + 1
+  local containerSlot = GetContainerNumSlots(bag) - slot + 1
+  return _G[("ContainerFrame%sItem%s"):format(containerBag, containerSlot)]
 end
 
 -- B.Container:GetItemInfo()

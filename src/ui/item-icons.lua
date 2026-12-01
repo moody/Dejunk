@@ -129,6 +129,7 @@ end)
 -- ============================================================================
 
 --- @class ItemIconPlugin
+--- @field name string
 --- @field isEnabled fun(): boolean
 --- @field getSearchText fun(): string
 --- @field getBagSlotFrame fun(bag: integer, slot: integer): Frame | nil
@@ -151,23 +152,17 @@ addPlugin({
   name = "Default",
   isEnabled = function()
     return not (
-      _G.Baganator or
+      _G["Baganator"] or
       isPluginEnabled("ArkInventory") or
       isPluginEnabled("Bagnon") or
       isPluginEnabled("ElvUI")
     )
   end,
   getSearchText = function()
-    return _G.BagItemSearchBox and _G.BagItemSearchBox:GetText() or ""
+    return B.Container:GetSearchText()
   end,
   getBagSlotFrame = function(bag, slot)
-    if ContainerFrameUtil_GetItemButtonAndContainer then
-      return (ContainerFrameUtil_GetItemButtonAndContainer(bag, slot))
-    end
-
-    local containerBag = bag + 1
-    local containerSlot = B.Container:GetNumSlots(bag) - slot + 1
-    return _G[("ContainerFrame%sItem%s"):format(containerBag, containerSlot)]
+    return B.Container:GetBagSlotFrame(bag, slot)
   end
 })
 
@@ -175,7 +170,7 @@ addPlugin({
 addPlugin({
   name = "ArkInventory",
   isEnabled = function()
-    return _G.ArkInventory ~= nil
+    return _G["ArkInventory"] ~= nil
   end,
   getSearchText = function()
     return ""
@@ -190,8 +185,8 @@ addPlugin({
   name = "Bagnon",
   isEnabled = function()
     return (
-      _G.Bagnon ~= nil and
-      _G.BagnonInventory1 ~= nil and
+      _G["Bagnon"] ~= nil and
+      _G["BagnonInventory1"] ~= nil and
       not isPluginEnabled("ArkInventory")
     )
   end,
@@ -199,7 +194,7 @@ addPlugin({
     return ""
   end,
   getBagSlotFrame = function(bag, slot)
-    local inventory = _G.BagnonInventory1
+    local inventory = _G["BagnonInventory1"]
     local itemGroup = inventory and inventory.ItemGroup
     local byBag = itemGroup and itemGroup.byBag
     if byBag and byBag[bag] then
@@ -215,8 +210,8 @@ addPlugin({
 addPlugin({
   name = "ElvUI",
   isEnabled = function()
-    if _G.ElvUI ~= nil and not (isPluginEnabled("ArkInventory") or isPluginEnabled("Bagnon")) then
-      local engine = _G.ElvUI[1]
+    if _G["ElvUI"] ~= nil and not (isPluginEnabled("ArkInventory") or isPluginEnabled("Bagnon")) then
+      local engine = _G["ElvUI"][1]
       return (
         engine.private.bags.enable or
         not (engine.private.skins.blizzard.enable and engine.private.skins.blizzard.bags)
@@ -225,7 +220,7 @@ addPlugin({
     return false
   end,
   getSearchText = function()
-    return _G.ElvUI_ContainerFrameEditBox and _G.ElvUI_ContainerFrameEditBox:GetText() or ""
+    return _G["ElvUI_ContainerFrameEditBox"] and _G["ElvUI_ContainerFrameEditBox"]:GetText() or ""
   end,
   getBagSlotFrame = function(bag, slot)
     bag = (B.Game.IS_RETAIL or B.Game.IS_FOREVER) and bag or (bag - 1)
