@@ -120,8 +120,7 @@ EventManager:Once(E.StoreCreated, function()
   EventManager:On(E.StateUpdated, refreshIcons)
   EventManager:On(E.Wow.InventorySearchUpdate, refreshIcons)
 
-  EventRegistry:RegisterCallback("ContainerFrame.OpenBag", debounce)
-  EventRegistry:RegisterCallback("ContainerFrame.OpenAllBags", debounce)
+  B.Container:RegisterOpenCallback(debounce)
 end)
 
 -- ============================================================================

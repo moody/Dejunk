@@ -43,6 +43,7 @@ local BACKPACK_CONTAINER = BACKPACK_CONTAINER or throw("BACKPACK_CONTAINER")
 local C_Container = C_Container or throw("C_Container")
 local BagItemSearchBox = BagItemSearchBox
 local ContainerFrameUtil_GetItemButtonAndContainer = ContainerFrameUtil_GetItemButtonAndContainer
+local EventRegistry = EventRegistry or throw("EventRegistry")
 local GetContainerItemID = C_Container.GetContainerItemID or throw("C_Container.GetContainerItemID")
 local GetContainerItemInfo = C_Container.GetContainerItemInfo or throw("C_Container.GetContainerItemInfo")
 local GetContainerNumFreeSlots = C_Container.GetContainerNumFreeSlots or throw("C_Container.GetContainerNumFreeSlots")
@@ -480,6 +481,13 @@ function B.Container:GetBagSlotFrame(bag, slot)
   local containerBag = bag + 1
   local containerSlot = GetContainerNumSlots(bag) - slot + 1
   return _G[("ContainerFrame%sItem%s"):format(containerBag, containerSlot)]
+end
+
+--- Calls `callback` when the player opens a bag or all bags.
+--- @param callback function
+function B.Container:RegisterOpenCallback(callback)
+  EventRegistry:RegisterCallback("ContainerFrame.OpenBag", callback)
+  EventRegistry:RegisterCallback("ContainerFrame.OpenAllBags", callback)
 end
 
 -- B.Container:GetItemInfo()
