@@ -14,6 +14,7 @@
 - The Junk Items, Lootable Items, and Expendable Items frames show a stack's count on the item's icon, instead of after its link.
 - Every Dejunk window/frame now shows the Dejunk icon beside its title, not just the main window.
 - The footers of the `Keybindings`, `Log`, and `Profile Options` screens are now bars like the main window's footer.
+- The `Lootable Items` frame can now be opened by hand when there are no lootable items, and shows a message that there are none. `Auto Lootable Frame` still opens it only when there are lootable items, and closes only a frame it opened.
 - The tooltips of the minimap icon and the merchant button show a `Junk Items` line with the junk item counts and their total sell value, instead of the counts beside the title.
 
 ### Fixed
