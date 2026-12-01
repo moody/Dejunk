@@ -108,6 +108,11 @@ local StaticPopup_ForEachShownDialog = StaticPopup_ForEachShownDialog
 local StaticPopup_Show = StaticPopup_Show or throw("StaticPopup_Show")
 local StaticPopupDialogs = StaticPopupDialogs or throw("StaticPopupDialogs")
 
+-- ScrollingEdit.
+local ScrollingEdit_OnCursorChanged = ScrollingEdit_OnCursorChanged or throw("ScrollingEdit_OnCursorChanged")
+local ScrollingEdit_OnTextChanged = ScrollingEdit_OnTextChanged or throw("ScrollingEdit_OnTextChanged")
+local ScrollingEdit_OnUpdate = ScrollingEdit_OnUpdate or throw("ScrollingEdit_OnUpdate")
+
 -- Tooltip.
 local GetItemInfoFromHyperlink = GetItemInfoFromHyperlink or throw("GetItemInfoFromHyperlink")
 local hooksecurefunc = hooksecurefunc or throw("hooksecurefunc")
@@ -1089,6 +1094,38 @@ end
 function B.Popup:GetEditBox(popup)
   if type(popup.GetEditBox) == "function" then return popup:GetEditBox() end
   return popup.editBox
+end
+
+-- =============================================================================
+-- Blizzard - ScrollingEdit
+-- =============================================================================
+
+--- Game functions that keep the text cursor of a multiline edit box in view inside a scroll frame.
+B.ScrollingEdit = {}
+
+--- Call from the edit box's `OnCursorChanged` script.
+--- @param editBox Frame
+--- @param x number
+--- @param y number
+--- @param width number
+--- @param height number
+function B.ScrollingEdit:OnCursorChanged(editBox, x, y, width, height)
+  ScrollingEdit_OnCursorChanged(editBox, x, y, width, height)
+end
+
+--- Call from the edit box's `OnTextChanged` script.
+--- @param editBox Frame
+--- @param scrollFrame Frame
+function B.ScrollingEdit:OnTextChanged(editBox, scrollFrame)
+  ScrollingEdit_OnTextChanged(editBox, scrollFrame)
+end
+
+--- Call from the edit box's `OnUpdate` script.
+--- @param editBox Frame
+--- @param elapsed number Seconds since the last update.
+--- @param scrollFrame Frame
+function B.ScrollingEdit:OnUpdate(editBox, elapsed, scrollFrame)
+  ScrollingEdit_OnUpdate(editBox, elapsed, scrollFrame)
 end
 
 -- =============================================================================

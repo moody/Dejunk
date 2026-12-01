@@ -25,7 +25,7 @@ function Widgets:TextFrame(options)
   options.titleTemplate = nil
   options.titleJustify = "CENTER"
 
-  options.onUpdateTooltip = function(self, tooltip)
+  options.onUpdateTooltip = function(_, tooltip)
     TooltipUtils:SetText(tooltip, options.titleText)
     TooltipUtils:AddLine(tooltip, options.descriptionText)
     TooltipUtils:AddBlankLine(tooltip)
@@ -66,26 +66,28 @@ function Widgets:TextFrame(options)
   frame.editBox:SetMultiLine(true)
   frame.editBox:SetCountInvisibleLetters(true)
 
-  ScrollingEdit_OnCursorChanged(frame.editBox, 0, 0, 0, 0)
-  frame.editBox:SetScript("OnCursorChanged", ScrollingEdit_OnCursorChanged)
+  B.ScrollingEdit:OnCursorChanged(frame.editBox, 0, 0, 0, 0)
+  frame.editBox:SetScript("OnCursorChanged", function(editBox, x, y, width, height)
+    B.ScrollingEdit:OnCursorChanged(editBox, x, y, width, height)
+  end)
 
-  frame.editBox:SetScript("OnEscapePressed", function(self)
+  frame.editBox:SetScript("OnEscapePressed", function()
     frame.editBox:ClearFocus()
     frame.editBox:HighlightText(0, 0)
   end)
 
-  frame.editBox:SetScript("OnTextChanged", function(self)
-    ScrollingEdit_OnTextChanged(self, frame.scrollFrame)
+  frame.editBox:SetScript("OnTextChanged", function(editBox)
+    B.ScrollingEdit:OnTextChanged(editBox, frame.scrollFrame)
   end)
 
-  frame.editBox:SetScript("OnUpdate", function(self, elapsed)
-    ScrollingEdit_OnUpdate(self, elapsed, frame.scrollFrame)
+  frame.editBox:SetScript("OnUpdate", function(editBox, elapsed)
+    B.ScrollingEdit:OnUpdate(editBox, elapsed, frame.scrollFrame)
     frame.slider:SetValue(frame.scrollFrame:GetVerticalScroll())
   end)
 
   -- Scroll frame.
   frame.scrollFrame:SetScrollChild(frame.editBox)
-  frame.scrollFrame:SetScript("OnMouseDown", function(self)
+  frame.scrollFrame:SetScript("OnMouseDown", function()
     frame.editBox:SetFocus()
     frame.editBox:HighlightText(0, 0)
     frame.editBox:SetCursorPosition(frame.editBox:GetNumLetters())
