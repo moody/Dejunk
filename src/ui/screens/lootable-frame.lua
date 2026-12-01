@@ -27,7 +27,11 @@ local Components = {}
 -- Local Functions
 -- ============================================================================
 
+--- The bag items that are lootable and not ignored.
 local lootableItems = {}
+
+--- `true` while the frame is open if `Auto Lootable Frame` opened it.
+local autoOpened = false
 
 --- Item IDs ignored for the remainder of the session.
 --- @type table<number, true>
@@ -47,7 +51,7 @@ end
 local function refreshComponents()
   updateLootableItems()
 
-  if StateManager:GetGlobalState().autoLootableFrame and #lootableItems == 0 then
+  if autoOpened and #lootableItems == 0 then
     LootableFrame:Hide()
     return
   end
@@ -69,7 +73,8 @@ Components.Root = ComponentFactory:Window({
   getPoint = function() return StateManager:GetGlobalState().points.lootableFrame end,
   setPoint = function(point) StateManager:Dispatch(ActionCreators.Global.points.lootableFrame.set(point)) end,
   onResetPoint = function() StateManager:Dispatch(ActionCreators.Global.points.lootableFrame.reset()) end,
-  refresh = refreshComponents
+  refresh = refreshComponents,
+  onHide = function() autoOpened = false end
 })
 
 -- ============================================================================
@@ -89,6 +94,7 @@ Components.LootablePanel = Components.Root:AddColumn({ padding = Widgets:Padding
 Components.ItemList = Components.LootablePanel:AttachComponent(ComponentFactory:ItemList({
   cardCount = LOOTABLE_CARD_COUNT,
   getItems = function() return lootableItems end,
+  emptyText = L.NO_LOOTABLE_ITEMS,
   isItemEnabled = function(item) return not Items:IsItemLocked(item) end,
 
   onUpdateItemTooltip = function(item, tooltip)
@@ -138,12 +144,7 @@ function LootableFrame:Toggle()
   if Components.Root:IsVisible() then
     self:Hide()
   else
-    updateLootableItems()
-    if #lootableItems == 0 then
-      Addon:Print(L.NO_LOOTABLE_ITEMS)
-    else
-      self:Show()
-    end
+    self:Show()
   end
 end
 
@@ -164,8 +165,9 @@ EventManager:On(E.BagsUpdated, function()
   updateLootableItems()
 
   if #lootableItems == 0 then
-    LootableFrame:Hide()
+    if autoOpened then LootableFrame:Hide() end
   elseif not Components.Root:IsVisible() then
+    autoOpened = true
     LootableFrame:Show()
   end
 end)

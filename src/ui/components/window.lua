@@ -23,6 +23,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 --- @field setPoint fun(point: table) Called with the point to save after dragging.
 --- @field onResetPoint fun() Called on Shift+Right-Click to reset the window's position.
 --- @field refresh? fun() Called repeatedly while the window is visible.
+--- @field onHide? fun() Called every time the window hides.
 
 -- =============================================================================
 -- ComponentFactory - Window
@@ -74,6 +75,7 @@ function ComponentFactory:Window(options)
       frame:Hide()
       frame:HookScript("OnHide", function()
         root:SetVisibility("GONE")
+        if options.onHide then options.onHide() end
       end)
 
       -- Bind the refresh callback to the root frame, if given.
