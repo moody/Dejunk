@@ -176,9 +176,10 @@ local function deleteProfile(profile)
   })
 end
 
---- Asks for a name, then creates a profile and activates it.
+--- Asks for a name, prefilled with the character key, then creates a profile and activates it.
 local function createProfile()
   Popup:GetString({
+    initialValue = B.Utils:GetCharacterKey(),
     text = L.NEW_PROFILE_POPUP_HELP,
     onAccept = function(_, value)
       StateManager:CreateNewProfile(value)
