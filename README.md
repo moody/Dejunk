@@ -74,6 +74,7 @@ It lists items differently from the Junk Items frame, which lists only junk:
 
 - Junk items always show, with a black and white icon
 - Items excluded from destroying never show
+- Items in reagent or specialty bags never show
 - Everything else shows only if its type and quality are selected in its `Types` and `Qualities` options. By default, that is poor and common quality equipment, trade goods, and consumables
 
 Open it with:
