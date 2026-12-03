@@ -54,6 +54,7 @@ local UseContainerItem = C_Container.UseContainerItem or throw("C_Container.UseC
 local IsItemAllowedInBankType = C_Bank and C_Bank.IsItemAllowedInBankType
 local ItemLocation = ItemLocation or throw("ItemLocation")
 local NUM_BAG_SLOTS = NUM_TOTAL_EQUIPPED_BAG_SLOTS or NUM_BAG_SLOTS or throw("NUM_BAG_SLOTS")
+local REAGENT_BAG = Enum.BagIndex and Enum.BagIndex.ReagentBag
 
 -- Cursor.
 local ClearCursor = ClearCursor or throw("ClearCursor")
@@ -435,26 +436,36 @@ function B.Container:IterateSlots()
   end
 end
 
---- Returns `true` if a bag that holds any kind of item has a free slot. Specialty bags, such as a quiver, are left out.
+--- Returns `true` if the bag holds any kind of item. The reagent bag and specialty bags, such as a quiver, do not.
+--- @param bag integer
 --- @return boolean
-function B.Container:HasFreeSlots()
+function B.Container:IsGeneralBag(bag)
+  if bag == REAGENT_BAG then return false end
+  local _, bagType = GetContainerNumFreeSlots(bag)
+  return bagType == 0
+end
+
+--- Returns `true` if a general bag has a free slot.
+--- @return boolean
+function B.Container:HasFreeGeneralSlots()
   for bag = BACKPACK_CONTAINER, NUM_BAG_SLOTS do
-    local numFreeSlots, bagType = GetContainerNumFreeSlots(bag)
-    if bagType == 0 and numFreeSlots > 0 then return true end
+    if GetContainerNumFreeSlots(bag) > 0 and self:IsGeneralBag(bag) then
+      return true
+    end
   end
 
   return false
 end
 
---- Returns the number of free slots in the bags that hold any kind of item. Specialty bags, such as a quiver, are left
---- out.
+--- Returns the number of free slots in the general bags.
 --- @return integer
-function B.Container:GetNumFreeSlots()
+function B.Container:GetNumFreeGeneralSlots()
   local numFreeSlots = 0
 
   for bag = BACKPACK_CONTAINER, NUM_BAG_SLOTS do
-    local numBagFreeSlots, bagType = GetContainerNumFreeSlots(bag)
-    if bagType == 0 then numFreeSlots = numFreeSlots + numBagFreeSlots end
+    if self:IsGeneralBag(bag) then
+      numFreeSlots = numFreeSlots + GetContainerNumFreeSlots(bag)
+    end
   end
 
   return numFreeSlots

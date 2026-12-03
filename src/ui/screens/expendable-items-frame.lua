@@ -28,7 +28,7 @@ local FREE_SLOTS_TEXT_FORMAT = Colors.Grey(("%s: %s"):format(L.FREE_SLOTS, Color
 
 local Components = {}
 
---- The junk items and the unprotected items that pass `Selection`, cheapest stack first.
+--- The junk items and the unprotected items that pass `Selection`, in general bags, cheapest stack first.
 --- @type BagItem[]
 local expendableItems = {}
 
@@ -91,7 +91,12 @@ local function updateExpendableItems()
     local item = expendableItems[i]
     local result = JunkItemsCache:GetResult(item, "DESTROY")
 
-    if result == ItemFilters.JUNK or (result == ItemFilters.PASS and Selection:IsItemSelected(item, state)) then
+    local isExpendable = (
+      result == ItemFilters.JUNK
+      or (result == ItemFilters.PASS and Selection:IsItemSelected(item, state))
+    ) and B.Container:IsGeneralBag(item.bag)
+
+    if isExpendable then
       numItems = numItems + 1
       expendableItems[numItems] = item
     end
@@ -105,7 +110,7 @@ end
 local function refreshComponents()
   updateExpendableItems()
   Components.Root.TitleText:SetText(TITLE_TEXT_FORMAT:format(#expendableItems))
-  Components.ItemsPanel:SetTitleText(FREE_SLOTS_TEXT_FORMAT:format(B.Container:GetNumFreeSlots()))
+  Components.ItemsPanel:SetTitleText(FREE_SLOTS_TEXT_FORMAT:format(B.Container:GetNumFreeGeneralSlots()))
 end
 
 Components.Root = ComponentFactory:Window({
@@ -234,7 +239,7 @@ end
 --- Starts a loot session, and shows the frame if the option says to.
 function AutoShow:StartLooting()
   self.isLooting = true
-  self.hadFreeSlots = B.Container:HasFreeSlots()
+  self.hadFreeSlots = B.Container:HasFreeGeneralSlots()
 
   if self:IsSetTo("LOOT_ALWAYS") or (self:IsSetTo("LOOT_BAGS_FULL") and not self.hadFreeSlots) then
     ExpendableItemsFrame:Show()
@@ -253,7 +258,7 @@ function AutoShow:CheckBags()
   if not self.isLooting then return end
 
   local hadFreeSlots = self.hadFreeSlots
-  self.hadFreeSlots = B.Container:HasFreeSlots()
+  self.hadFreeSlots = B.Container:HasFreeGeneralSlots()
 
   if not self:IsSetTo("LOOT_BAGS_FULL") then return end
   if hadFreeSlots and not self.hadFreeSlots then ExpendableItemsFrame:Show() end
