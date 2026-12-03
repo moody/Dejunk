@@ -91,10 +91,7 @@ function MainWindowOptions:CreateGlobalOptionsPanel()
 
     local box = interface:AddActionCard({
       labelText = L.EXPENDABLE_ITEMS_FRAME_TEXT,
-      descriptionText = L.EXPENDABLE_ITEMS_FRAME_DESCRIPTION:format(
-        Colors.White(L.TYPES),
-        Colors.White(L.QUALITIES)
-      ),
+      descriptionText = L.EXPENDABLE_ITEMS_FRAME_DESCRIPTION,
       icon = Addon:GetAsset("trash-icon"),
       onLeftClick = function() ExpendableItemsFrame:Toggle() end,
       onRightClick = function()
