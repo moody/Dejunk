@@ -131,7 +131,7 @@ DefaultStates.Global = {
     lootableFrame = { point = "CENTER", relativePoint = "CENTER", offsetX = 0, offsetY = 50 },
     transportFrame = { point = "CENTER", relativePoint = "CENTER", offsetX = 0, offsetY = 50 },
     merchantButton = { point = "TOPLEFT", relativeTo = B.Frames.Merchant:GetName(), relativePoint = "TOPLEFT", offsetX = 60, offsetY = -28 },
-    expendableItemsFrame = { point = "CENTER", relativePoint = "CENTER", offsetX = 0, offsetY = 50 }
+    expendableItemsFrame = { point = "CENTER", relativePoint = "CENTER", offsetX = 300, offsetY = 50 }
   }
 }
 
