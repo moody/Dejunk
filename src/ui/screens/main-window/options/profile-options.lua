@@ -1,5 +1,6 @@
 local Addon = select(2, ...) ---@type Addon
 local ActionCreators = Addon:GetModule("ActionCreators")
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
@@ -9,6 +10,11 @@ local StateManager = Addon:GetModule("StateManager")
 
 --- @class MainWindowOptions
 local MainWindowOptions = Addon:GetModule("MainWindowOptions")
+
+local TITLE_TEXT_FORMAT = ("%s %s"):format(
+  Colors.Blue(L.PROFILE_OPTIONS_TEXT),
+  Colors.Grey("(%s)"):format(Colors.White("%s"))
+)
 
 -- ============================================================================
 -- MainWindowOptions - Profile
@@ -27,7 +33,7 @@ function MainWindowOptions:CreateProfileOptionsPanel()
   EventManager:WaitForFirst(E.StoreCreated, function()
     local function refreshTitle()
       local profileName = StateManager:GetProfileState().name
-      panel:SetTitleText(Colors.Blue("%s (%s)"):format(L.PROFILE_OPTIONS_TEXT, Colors.White(profileName)))
+      panel:SetTitleText(TITLE_TEXT_FORMAT:format(profileName))
     end
     EventManager:On(E.StateUpdated, refreshTitle)
     refreshTitle()
@@ -54,7 +60,7 @@ function MainWindowOptions:CreateProfileOptionsPanel()
   local include = OptionsBuilder:AddGroup(container, L.INCLUDE)
 
   -- Include artifact relics.
-  if Addon.IS_RETAIL then
+  if B.Game.IS_RETAIL then
     local function getState() return StateManager:GetProfileState().settings.includeArtifactRelics end
     local mergeAction = ActionCreators.Profile.mergeIncludeArtifactRelics
 
@@ -197,7 +203,7 @@ function MainWindowOptions:CreateProfileOptionsPanel()
   end
 
   -- Exclude equipment sets.
-  if not (Addon.IS_VANILLA or Addon.IS_TBC) then
+  if not (B.Game.IS_VANILLA or B.Game.IS_TBC) then
     local function getState() return StateManager:GetProfileState().settings.excludeEquipmentSets end
     local mergeAction = ActionCreators.Profile.mergeExcludeEquipmentSets
 
@@ -242,7 +248,7 @@ function MainWindowOptions:CreateProfileOptionsPanel()
   end
 
   -- Exclude warband equipment.
-  if Addon.IS_RETAIL then
+  if B.Game.IS_RETAIL then
     local function getState() return StateManager:GetProfileState().settings.excludeWarbandEquipment end
     local mergeAction = ActionCreators.Profile.mergeExcludeWarbandEquipment
 

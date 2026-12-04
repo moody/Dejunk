@@ -788,3 +788,73 @@ do
     isEquipmentSet = false
   }))
 end
+
+-- ============================================================================
+-- Tests - Equipment set items
+-- ============================================================================
+
+-- Test: flags an item in an equipment set slot.
+do
+  local BagItemsCache, Game = setupContext()
+  Game.slots = {
+    { bag = 0, slot = 1, itemId = 100 },
+    { bag = 1, slot = 1, itemId = 200 }
+  }
+  Game.equipmentSetSlots = { { bag = 0, slot = 1 } }
+
+  Game:Fire(Game.E.Wow.PlayerLogin)
+  Game:AdvanceTicks(1)
+
+  assert(BagItemsCache:GetItem(0, 1).isEquipmentSet == true)
+  assert(BagItemsCache:GetItem(1, 1).isEquipmentSet == false)
+end
+
+-- Test: stops flagging a slot once its item leaves the equipment set.
+do
+  local BagItemsCache, Game = setupContext()
+  Game.slots = { { bag = 0, slot = 1, itemId = 100 } }
+  Game.equipmentSetSlots = { { bag = 0, slot = 1 } }
+
+  Game:Fire(Game.E.Wow.PlayerLogin)
+  Game:AdvanceTicks(1)
+  assert(BagItemsCache:GetItem(0, 1).isEquipmentSet == true)
+
+  Game.equipmentSetSlots = {}
+  Game:Fire(Game.E.Wow.EquipmentSetsChanged)
+  Game:AdvanceTicks(1)
+
+  assert(BagItemsCache:GetItem(0, 1).isEquipmentSet == false)
+end
+
+-- Test: does not flag any item on Vanilla and TBC, which have no equipment sets.
+do
+  for _, flag in ipairs({ "IS_VANILLA", "IS_TBC" }) do
+    local BagItemsCache, Game = setupContext()
+    Game.Blizzard.Game[flag] = true
+    Game.slots = { { bag = 0, slot = 1, itemId = 100 } }
+    Game.equipmentSetSlots = { { bag = 0, slot = 1 } }
+
+    Game:Fire(Game.E.Wow.PlayerLogin)
+    Game:AdvanceTicks(1)
+
+    assert(BagItemsCache:GetItem(0, 1).isEquipmentSet == false)
+  end
+end
+
+-- ============================================================================
+-- Tests - BagItemsCache:GetFreshItem()
+-- ============================================================================
+
+-- Test: flags an item by the current equipment sets, not the sets at the last update.
+do
+  local BagItemsCache, Game = setupContext()
+  Game.slots = { { bag = 0, slot = 1, itemId = 100 } }
+
+  Game:Fire(Game.E.Wow.PlayerLogin)
+  Game:AdvanceTicks(1)
+  assert(BagItemsCache:GetItem(0, 1).isEquipmentSet == false)
+
+  Game.equipmentSetSlots = { { bag = 0, slot = 1 } }
+
+  assert(BagItemsCache:GetFreshItem(0, 1).isEquipmentSet == true)
+end

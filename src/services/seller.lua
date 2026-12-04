@@ -3,7 +3,6 @@ local B = Addon:GetModule("Blizzard")
 local BagItemsCache = Addon:GetModule("BagItemsCache")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
-local GetCoinTextureString = C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString or GetCoinTextureString
 local Items = Addon:GetModule("Items")
 local JunkFilter = Addon:GetModule("JunkFilter")
 local JunkItemsCache = Addon:GetModule("JunkItemsCache")
@@ -14,11 +13,20 @@ local TickerManager = Addon:GetModule("TickerManager")
 --- @class Seller
 local Seller = Addon:GetModule("Seller")
 
+--- How an attempt to sell started: as part of a run, or on a single item.
+--- @alias SellAttemptType "RUN" | "MANUAL"
+
+--- An attempt to sell an item. `AttemptedToSellItem` and the events that report its outcome carry it.
+--- @class SellAttempt
+--- @field item BagItem
+--- @field type SellAttemptType
+--- @field reason string? Why the junk filter called the item junk, or `nil` if it did not.
+
 --- The most items Safe Sell sells in one run.
 --- @type integer
 Seller.SAFE_SELL_LIMIT = 12
 
---- The seconds after the merchant window opens before Auto Repair and Auto Sell run.
+--- The seconds after the merchant frame opens before Auto Repair and Auto Sell run.
 --- @type number
 Seller.ON_MERCHANT_SHOW_DELAY = 0.1
 
@@ -36,11 +44,10 @@ EventManager:On(E.Wow.MerchantShow, function()
 
     -- Auto repair.
     if profileSettings.autoRepair then
-      local repairCost, canRepair = GetRepairAllCost()
-      if canRepair and GetMoney() >= repairCost then
-        RepairAllItems()
-        PlaySound(SOUNDKIT.ITEM_REPAIR)
-        Addon:Print(L.REPAIRED_ALL_ITEMS:format(GetCoinTextureString(repairCost)))
+      local repairCost, canRepair = B.Merchant:GetRepairAllCost()
+      if canRepair and B.Money:GetPlayerMoney() >= repairCost then
+        B.Merchant:RepairAllItems()
+        Addon:Print(L.REPAIRED_ALL_ITEMS:format(B.Money:GetCoinText(repairCost)))
       end
     end
 
@@ -65,16 +72,19 @@ end)
 -- Local Functions
 -- ============================================================================
 
---- Sells the item and fires `AttemptedToSellItem` with the item and the attempt type, unless it is gone from the
---- bags, locked, or refundable. Returns `true` if a sale was attempted.
+--- Sells the item and fires `AttemptedToSellItem` with a `SellAttempt`, unless it is gone from the bags, locked, or
+--- refundable. Returns `true` if a sale was attempted.
 --- @param item BagItem
 --- @param attemptType SellAttemptType
+--- @param reason string? Why the item is being sold.
 --- @return boolean wasAttempted
-local function handleItem(item, attemptType)
+local function handleItem(item, attemptType, reason)
   if Items:IsItemStillInBags(item) and not Items:IsItemLocked(item) and not Items:IsItemRefundable(item) then
-    C_Container.UseContainerItem(item.bag, item.slot)
+    B.Container:UseItem(item.bag, item.slot)
 
-    EventManager:Fire(E.AttemptedToSellItem, item, attemptType)
+    --- @type SellAttempt
+    local attempt = { item = item, type = attemptType, reason = reason }
+    EventManager:Fire(E.AttemptedToSellItem, attempt)
     return true
   end
 
@@ -119,10 +129,10 @@ local RunState = {
   --- @type table<SlotKey, integer>
   attempted = {},
 
-  --- The calls to `UseContainerItem` this run, which count against the Safe Sell limit.
+  --- The calls to `B.Container:UseItem()` this run, which count against the Safe Sell limit.
   numAttempted = 0,
 
-  --- The calls to `UseContainerItem` since the last fetch. A batch with none ends the run.
+  --- The calls to `B.Container:UseItem()` since the last fetch. A batch with none ends the run.
   numBatchAttempts = 0,
 
   --- Runs one sale per tick, while selling.
@@ -167,7 +177,7 @@ end
 
 --- Records that a sale of `item` was attempted. Later fetches leave out its slot while it holds the same item.
 --- @param item BagItem
-function RunState:AddAttempt(item)
+function RunState:MarkAttempted(item)
   self.attempted[BagItemsCache:GetSlotKey(item.bag, item.slot)] = item.id
   self.numAttempted = self.numAttempted + 1
   self.numBatchAttempts = self.numBatchAttempts + 1
@@ -201,8 +211,8 @@ function RunState:Sell(onWaitEnded)
     self.hasStarted = true
     self.phase = RunPhases.SELLING
     self.numBatchAttempts = 0
-    self.ticker = TickerManager:NewTicker(Addon:GetLatency(), function()
-      if not Addon:IsAtMerchant() or self:IsSafeSellLimitReached() then
+    self.ticker = TickerManager:NewTicker(B.Utils:GetLatency(), function()
+      if not B.Merchant:IsOpen() or self:IsSafeSellLimitReached() then
         return Seller:Stop()
       end
 
@@ -217,8 +227,9 @@ function RunState:Sell(onWaitEnded)
       end
 
       -- Skip an item that stopped being junk since the fetch.
-      if JunkFilter:IsSellableJunkItem(item) and handleItem(item, "RUN") then
-        self:AddAttempt(item)
+      local isSellable, reason = JunkFilter:IsSellableJunkItem(item)
+      if isSellable and handleItem(item, "RUN", reason) then
+        self:MarkAttempted(item)
       end
     end)
     return true
@@ -249,11 +260,11 @@ end
 -- ============================================================================
 
 --- Called when the wait for the cache ends, settled or timed out. Sells the next batch, or ends the run if the
---- merchant window is closed or there are no items.
+--- merchant frame is closed or there are no items.
 --- @param auto? boolean Whether Auto Sell started the run.
 local function onWaitEnded(auto)
   -- End the run if the merchant closed while waiting.
-  if not Addon:IsAtMerchant() then return Seller:Stop() end
+  if not B.Merchant:IsOpen() then return Seller:Stop() end
 
   local hasStarted = RunState:HasStarted()
   if RunState:Sell(onWaitEnded) then
@@ -277,7 +288,7 @@ function Seller:Start(auto)
   -- Do not start if busy.
   if Addon:IsBusy() then return end
   -- Do not start without merchant.
-  if not Addon:IsAtMerchant() then
+  if not B.Merchant:IsOpen() then
     return Addon:Print(L.CANNOT_SELL_WITHOUT_MERCHANT)
   end
 
@@ -297,11 +308,12 @@ end
 function Seller:HandleItem(item)
   if Addon:IsBusy() then return end
 
-  if not Addon:IsAtMerchant() then
+  if not B.Merchant:IsOpen() then
     return Addon:Print(L.CANNOT_SELL_WITHOUT_MERCHANT)
   end
 
-  handleItem(item, "MANUAL")
+  local isSellable, reason = JunkFilter:IsSellableJunkItem(item)
+  handleItem(item, "MANUAL", isSellable and reason or nil)
 end
 
 --- Returns `true` if a run is waiting for the cache or selling.

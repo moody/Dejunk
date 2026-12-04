@@ -1,6 +1,7 @@
 local ADDON_NAME = ... ---@type string
 local Addon = select(2, ...) ---@type Addon
 local ActionCreators = Addon:GetModule("ActionCreators")
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local ComponentFactory = Addon:GetModule("ComponentFactory")
 local E = Addon:GetModule("Events")
@@ -10,9 +11,11 @@ local JunkItemsCache = Addon:GetModule("JunkItemsCache")
 local L = Addon:GetModule("Locale")
 local Lists = Addon:GetModule("Lists")
 local LootableFrame = Addon:GetModule("LootableFrame")
+local MainWindowLog = Addon:GetModule("MainWindowLog")
 local MainWindowOptions = Addon:GetModule("MainWindowOptions")
 local StateManager = Addon:GetModule("StateManager")
 local TickerManager = Addon:GetModule("TickerManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 --- @class MainWindow
@@ -21,13 +24,20 @@ local MainWindow = Addon:GetModule("MainWindow")
 local LIST_PANEL_CARD_COUNT = 7
 local LIST_PANEL_ICON_SIZE = 18
 
+local ACTIVE_PROFILE_TEXT_FORMAT = Colors.Yellow(L.ACTIVE_PROFILE) .. " " .. Colors.White("%s")
+local JUNK_ITEMS_TEXT_FORMAT = Colors.Yellow(L.JUNK_ITEMS) .. " %s"
+local LOOTABLE_ITEMS_TEXT_FORMAT = ("%s %s"):format(
+  Colors.Yellow(L.LOOTABLE_ITEMS),
+  Colors.Grey("(%s)"):format(Colors.White("%s"))
+)
+
 local Components = {}
 
 -- ============================================================================
 -- Controller
 -- ============================================================================
 
---- @alias SidebarRowKey "LISTS" | "GLOBAL_OPTIONS" | "PROFILES" | "PROFILE_OPTIONS" | "KEYBINDINGS"
+--- @alias SidebarRowKey "LISTS" | "GLOBAL_OPTIONS" | "PROFILES" | "PROFILE_OPTIONS" | "KEYBINDINGS" | "LOG"
 
 --- @class SidebarRowOptions
 --- @field key SidebarRowKey
@@ -97,7 +107,7 @@ Components.Root = ComponentFactory:Window({
   name = "MainWindow",
   width = 800,
   height = 640,
-  titleText = "", -- unused; MainWindow builds its own title-bar content below
+  titleText = Colors.Blue(ADDON_NAME),
   getPoint = function() return StateManager:GetGlobalState().points.mainWindow end,
   setPoint = function(point) StateManager:Dispatch(ActionCreators.Global.points.mainWindow.set(point)) end,
   onResetPoint = function() StateManager:Dispatch(ActionCreators.Global.points.mainWindow.reset()) end,
@@ -109,47 +119,16 @@ Components.Root:WhenFrameReady(function(frame)
   frame:HookScript("OnHide", function() Components.SearchBox:SetText("") end)
 end)
 
--- Window()'s generic title text goes unused in favor of the title bar below.
-Components.Root.TitleText:Detach()
-Components.Root.TitleText = nil
-
 -- ============================================================================
 -- Title Bar Components
 -- ============================================================================
-
-Components.TitleBarNameText = Components.Root.TitleRow:AddRow({ gap = Widgets:Padding(0.5) })
-
--- Addon icon, to the left of the name.
-Components.TitleBarNameText:AddChild({
-  width = 20,
-  height = 20,
-  shrink = 0,
-  alignSelf = "CENTER",
-
-  --- @param parent Frame
-  frameFactory = function(parent)
-    local icon = parent:CreateTexture("$parent_TitleIcon", "ARTWORK")
-    icon:SetTexture(Addon:GetAsset("dejunk-icon"))
-    return icon
-  end
-})
-
-Components.TitleBarNameText:AddChild({
-  --- @param parent Frame
-  frameFactory = function(parent)
-    local fontString = parent:CreateFontString("$parent_TitleText", "ARTWORK", "GameFontNormalLarge")
-    fontString:SetJustifyH("LEFT")
-    fontString:SetText(Colors.Blue(ADDON_NAME))
-    return fontString
-  end
-})
 
 Components.TitleBarVersionText = Components.Root.TitleRow:AddRow({ justify = "CENTER" })
 Components.TitleBarVersionText:AddChild({
   --- @param parent Frame
   frameFactory = function(parent)
-    local fontString = parent:CreateFontString("$parent_VersionText", "ARTWORK", "GameFontNormalSmall")
-    fontString:SetText(Colors.Grey(Addon.VERSION))
+    local fontString = parent:CreateFontString("$parent_VersionText", "ARTWORK", B.FontObjects.Small:GetName())
+    fontString:SetText(Colors.Grey(B.Game.ADDON_VERSION))
     return fontString
   end
 })
@@ -193,7 +172,7 @@ Controller:AddSidebarRow({
     -- Search box.
     Components.SearchBox = screen:AttachComponent(ComponentFactory:TextInput({
       placeholderText = L.SEARCH_LISTS,
-      fontObject = "GameFontNormal",
+      fontObject = B.FontObjects.Normal,
       onTextChanged = function(text) Controller.searchText = text end
     }))
 
@@ -330,6 +309,12 @@ Controller:AddSidebarRow({
   createScreen = function(screen) screen:AttachComponent(MainWindowOptions:CreateKeybindingsPanel()) end
 })
 
+Controller:AddSidebarRow({
+  key = "LOG",
+  labelText = L.LOG,
+  createScreen = function(screen) screen:AttachComponent(MainWindowLog:CreateLogPanel()) end
+})
+
 -- ============================================================================
 -- Footer Components
 -- ============================================================================
@@ -349,7 +334,7 @@ local footerRow = Components.Root:AddRow({
 --- @field getValue fun(): any Returns what the text shows. Called every tick; the text is rebuilt when it changes.
 --- @field formatText fun(value: any): string Returns the text for the value. It is grey unless it sets its own colors.
 --- @field onClick fun() Called when the segment is clicked. The segment highlights while hovered.
---- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: Tooltip) Shown while hovering the segment.
+--- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: GameTooltip) Shown while hovering the segment.
 
 --- Adds a segment to the footer with one line of text, which is cut short when it does not fit.
 --- @param options FooterSegmentOptions
@@ -386,7 +371,7 @@ local function addFooterSegment(options)
 
     --- @param parent Frame
     frameFactory = function(parent)
-      local fontString = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+      local fontString = parent:CreateFontString(nil, "ARTWORK", B.FontObjects.Normal:GetName())
       fontString:SetJustifyH(options.justify)
       fontString:SetJustifyV("MIDDLE")
       fontString:SetWordWrap(false)
@@ -412,7 +397,7 @@ end
 addFooterSegment({
   justify = "LEFT",
   getValue = function() return StateManager:GetProfileState().name end,
-  formatText = function(name) return Colors.Yellow(L.ACTIVE_PROFILE) .. " " .. Colors.White(name) end,
+  formatText = function(name) return ACTIVE_PROFILE_TEXT_FORMAT:format(name) end,
   onClick = function() Controller:SelectSidebarRow("PROFILES") end
 })
 
@@ -420,14 +405,14 @@ addFooterSegment({
 addFooterSegment({
   justify = "CENTER",
   getValue = function() return JunkItemsCache:GetNumJunkItemsText() end,
-  formatText = function(countsText) return Colors.Yellow(L.JUNK_ITEMS) .. " " .. countsText end,
+  formatText = function(countsText) return JUNK_ITEMS_TEXT_FORMAT:format(countsText) end,
   onClick = function() JunkFrame:Toggle() end,
 
   --- Spells out the two counts.
-  --- @param tooltip Tooltip
+  --- @param tooltip GameTooltip
   onUpdateTooltip = function(_, tooltip)
     local numSellable, numDestroyable = JunkItemsCache:GetNumJunkItems()
-    tooltip:AddLine(L.JUNK_ITEMS_COUNTS:format(Colors.White(numSellable), Colors.Red(numDestroyable)))
+    TooltipUtils:AddLine(tooltip, L.JUNK_ITEMS_COUNTS:format(Colors.White(numSellable), Colors.Red(numDestroyable)))
   end
 })
 
@@ -436,12 +421,7 @@ addFooterSegment({
   justify = "RIGHT",
   getValue = function() return LootableFrame:GetNumLootableItems() end,
 
-  formatText = function(numLootable)
-    return (
-      Colors.Yellow(L.LOOTABLE_ITEMS) ..
-      Colors.Grey(" (") .. Colors.White(numLootable) .. Colors.Grey(")")
-    )
-  end,
+  formatText = function(numLootable) return LOOTABLE_ITEMS_TEXT_FORMAT:format(numLootable) end,
 
   onClick = function() LootableFrame:Toggle() end
 })

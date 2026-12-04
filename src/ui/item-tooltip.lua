@@ -1,5 +1,6 @@
 local ADDON_NAME = ... ---@type string
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local BagItemsCache = Addon:GetModule("BagItemsCache")
 local Colors = Addon:GetModule("Colors")
 local Items = Addon:GetModule("Items")
@@ -53,7 +54,7 @@ end
 -- Bag Item Tooltip
 -- ============================================================================
 
-hooksecurefunc(GameTooltip, "SetBagItem", function(self, bag, slot)
+B.Tooltip:HookBagItem(function(tooltip, bag, slot)
   if not StateManager:GetGlobalState().itemTooltips or Items:IsBagSlotEmpty(bag, slot) then return end
 
   local item = BagItemsCache:GetItem(bag, slot)
@@ -63,18 +64,18 @@ hooksecurefunc(GameTooltip, "SetBagItem", function(self, bag, slot)
   local isDestroyJunk, destroyReason = JunkItemsCache:IsDestroyableJunkItem(item)
 
   -- Add lines.
-  self:AddLine(" ")
-  self:AddLine(Colors.Blue(ADDON_NAME))
+  tooltip:AddLine(" ")
+  tooltip:AddLine(Colors.Blue(ADDON_NAME))
 
   -- Add selling lines.
   local sellHeading, sellReasonLine = ItemTooltip:GetSellLines(isSellJunk, sellReason)
-  self:AddLine("  " .. sellHeading)
-  self:AddLine("  " .. sellReasonLine)
+  tooltip:AddLine("  " .. sellHeading)
+  tooltip:AddLine("  " .. sellReasonLine)
 
   -- Add destroying lines.
   local destroyHeading, destroyReasonLine = ItemTooltip:GetDestroyLines(isDestroyJunk, destroyReason)
-  self:AddLine("  " .. destroyHeading)
-  self:AddLine("  " .. destroyReasonLine)
+  tooltip:AddLine("  " .. destroyHeading)
+  tooltip:AddLine("  " .. destroyReasonLine)
 
-  self:Show()
+  tooltip:Show()
 end)

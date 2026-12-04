@@ -1,4 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 
 --- @class Widgets
@@ -22,9 +23,9 @@ local Widgets = Addon:GetModule("Widgets")
 --- @return ButtonWidget frame
 function Widgets:Button(options)
   -- Defaults.
-  options.name = Addon:IfNil(options.name, Widgets:GetUniqueName("Button"))
+  options.name = options.name or Widgets:GetUniqueName("Button")
   options.frameType = "Button"
-  options.labelColor = Addon:IfNil(options.labelColor, Colors.Gold)
+  options.labelColor = options.labelColor or Colors.Gold
 
   ---@class ButtonWidget : FrameWidget, Button
   local frame = self:Frame(options)
@@ -36,7 +37,7 @@ function Widgets:Button(options)
   frame.background:SetAllPoints()
 
   -- Label text.
-  frame.label = frame:CreateFontString("$parent_Label", "ARTWORK", "GameFontNormal")
+  frame.label = frame:CreateFontString("$parent_Label", "ARTWORK", B.FontObjects.Normal:GetName())
   frame.label:SetText(options.labelText)
   frame.label:SetPoint("LEFT", frame, self:Padding(0.5), 0)
   frame.label:SetPoint("RIGHT", frame, -self:Padding(0.5), 0)

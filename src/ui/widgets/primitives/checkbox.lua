@@ -21,10 +21,10 @@ local Widgets = Addon:GetModule("Widgets")
 --- @return CheckboxWidget frame
 function Widgets:Checkbox(options)
   -- Defaults.
-  options.name = Addon:IfNil(options.name, Widgets:GetUniqueName("Checkbox"))
-  options.width = Addon:IfNil(options.width, 20)
-  options.height = Addon:IfNil(options.height, 20)
-  options.color = Addon:IfNil(options.color, Colors.Blue)
+  options.name = options.name or Widgets:GetUniqueName("Checkbox")
+  options.width = options.width or 20
+  options.height = options.height or 20
+  options.color = options.color or Colors.Blue
 
   --- @class CheckboxWidget : FrameWidget
   local frame = self:Frame(options)

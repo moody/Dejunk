@@ -1,4 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 
 --- @class TickerManager
 local TickerManager = Addon:GetModule("TickerManager")
@@ -11,7 +12,7 @@ local queuedTickers = {}
 local activeTickers = {}
 
 -- Frame for updating active tickers.
-CreateFrame("Frame"):SetScript("OnUpdate", function(_, elapsed)
+B.Utils:CreateFrame("Frame"):SetScript("OnUpdate", function(_, elapsed)
   for ticker in pairs(queuedTickers) do
     queuedTickers[ticker] = nil
     activeTickers[ticker] = true

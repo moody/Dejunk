@@ -9,8 +9,10 @@ local Mocks = require("test/mocks")
 -- ============================================================================
 
 local Context = Harness:NewContext()
-Context:SetGlobal("CreateFrame", function(frameType, _, parent) return Mocks:CreateFrame(frameType, parent) end)
-Context:SetGlobal("UIParent", Mocks:CreateFrame())
+Context:SetModule("Blizzard", {
+  Frames = { UIParent = Mocks:CreateFrame() },
+  Utils = { CreateFrame = function(_, frameType, _, parent) return Mocks:CreateFrame(frameType, parent) end }
+})
 
 Context:Load("src/ui/widgets/primitives/frame/frame-event-state.lua")
 Context:Load("src/ui/widgets/primitives/frame/frame-events.lua")

@@ -16,10 +16,13 @@ local Lists = Addon:GetModule("Lists")
 local MainWindow = Addon:GetModule("MainWindow")
 local Seller = Addon:GetModule("Seller")
 local StateManager = Addon:GetModule("StateManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 --- @class JunkFrame
 local JunkFrame = Addon:GetModule("JunkFrame")
+
+local TITLE_TEXT_FORMAT = Colors.Yellow(L.JUNK_ITEMS) .. " %s"
 
 local Components = {}
 
@@ -48,20 +51,16 @@ local function refreshComponents()
   local countsText = JunkItemsCache:GetNumJunkItemsText()
   if countsText ~= titleCountsText then
     titleCountsText = countsText
-    Components.Root.TitleText:GetFrame():SetText(Colors.Yellow(L.JUNK_ITEMS) .. " " .. countsText)
+    Components.Root.TitleText:SetText(TITLE_TEXT_FORMAT:format(countsText))
   end
 
-  local totalJunkValue = 0
-  for _, item in pairs(junkItems) do
-    totalJunkValue = totalJunkValue + (item.noValue and 0 or (item.price * item.quantity))
-  end
-  Components.ItemsPanel:SetTitleText(Colors.White(B.Money:GetCoinText(totalJunkValue)))
+  Components.ItemsPanel:SetTitleText(Colors.White(B.Money:GetCoinText(JunkItemsCache:GetTotalJunkPrice())))
 
   if Addon:IsBusy() then
     Components.StartSellingButton:GetFrame():FireEvent("ENABLED", false)
     Components.DestroyNextItemButton:GetFrame():FireEvent("ENABLED", false)
   else
-    local canSell = Addon:IsAtMerchant() and JunkItemsCache:GetNextSellableJunkItem() ~= nil
+    local canSell = B.Merchant:IsOpen() and JunkItemsCache:GetNextSellableJunkItem() ~= nil
     local canDestroy = JunkItemsCache:GetNextDestroyableJunkItem() ~= nil
     Components.StartSellingButton:GetFrame():FireEvent("ENABLED", canSell)
     Components.DestroyNextItemButton:GetFrame():FireEvent("ENABLED", canDestroy)
@@ -115,26 +114,28 @@ Components.ItemsPanel = Components.Content:AttachComponent(ComponentFactory:Titl
   titleText = Colors.White(L.JUNK_ITEMS),
 
   onUpdateTooltip = function(_, tooltip)
-    tooltip:SetText(L.JUNK_ITEMS)
-    tooltip:AddLine(L.JUNK_FRAME_TOOLTIP:format(
+    TooltipUtils:SetText(tooltip, L.JUNK_ITEMS)
+    TooltipUtils:AddLine(tooltip, L.JUNK_FRAME_TOOLTIP:format(
       Lists.ProfileInclusions.name,
       Lists.GlobalInclusions.name,
       Colors.White(B.Strings.SHIFT_KEY_TEXT)
     ))
-    tooltip:AddLine(" ")
-    tooltip:AddDoubleLine(
+    TooltipUtils:AddBlankLine(tooltip)
+    TooltipUtils:AddDoubleLine(
+      tooltip,
       Addon:Concat("+", B.Strings.CTRL_KEY_TEXT, B.Strings.ALT_KEY_TEXT, L.RIGHT_CLICK),
       L.ADD_ALL_TO_LIST:format(Lists.ProfileExclusions.name)
     )
-    tooltip:AddDoubleLine(
+    TooltipUtils:AddDoubleLine(
+      tooltip,
       Addon:Concat("+", B.Strings.CTRL_KEY_TEXT, B.Strings.ALT_KEY_TEXT, B.Strings.SHIFT_KEY_TEXT, L.RIGHT_CLICK),
       L.ADD_ALL_TO_LIST:format(Lists.GlobalExclusions.name)
     )
   end,
 
   onClick = function(button)
-    if button == "RightButton" and IsControlKeyDown() and IsAltKeyDown() then
-      local list = IsShiftKeyDown() and Lists.GlobalExclusions or Lists.ProfileExclusions
+    if button == "RightButton" and B.Keys:IsControlDown() and B.Keys:IsAltDown() then
+      local list = B.Keys:IsShiftDown() and Lists.GlobalExclusions or Lists.ProfileExclusions
       for _, item in pairs(junkItems) do list:Add(item.id) end
     end
   end
@@ -148,7 +149,7 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
   getItemSubtext = function(item)
     if Items:IsItemLocked(item) then return Colors.Grey(L.ITEM_IS_LOCKED) end
     if item.noValue then return Colors.Grey(B.Strings.NO_SELL_PRICE_TEXT) end
-    return Colors.White(B.Money:GetCoinText(item.price * item.quantity))
+    return Colors.White(B.Money:GetCoinText(Items:GetStackPrice(item)))
   end,
 
   isItemEnabled = function(item) return not (Addon:IsBusy() or B.Cursor:GetItemId() or Items:IsItemLocked(item)) end,
@@ -157,28 +158,28 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
     {
       icon = Addon:GetAsset("coins-icon"),
       highlightColor = Colors.Yellow,
-      isActive = function(item) return Addon:IsAtMerchant() and getCannotSellReason(item) == nil end,
+      isActive = function(item) return B.Merchant:IsOpen() and getCannotSellReason(item) == nil end,
       onClick = function(item) Seller:HandleItem(item) end,
       onUpdateTooltip = function(item, tooltip)
         local cannotSellReason = getCannotSellReason(item)
         local isJunk, reason = false, cannotSellReason
         if not cannotSellReason then isJunk, reason = JunkItemsCache:IsSellableJunkItem(item) end
 
-        tooltip:SetText(L.SELL)
+        TooltipUtils:SetText(tooltip, L.SELL)
         if not Items:IsItemSellable(item) then
-          tooltip:AddLine(Colors.Grey(L.CANNOT_SELL_THIS_ITEM))
-        elseif not Addon:IsAtMerchant() then
-          tooltip:AddLine(Colors.Grey(L.CANNOT_SELL_WITHOUT_MERCHANT))
+          TooltipUtils:AddLine(tooltip, Colors.Grey(L.CANNOT_SELL_THIS_ITEM))
+        elseif not B.Merchant:IsOpen() then
+          TooltipUtils:AddLine(tooltip, Colors.Grey(L.CANNOT_SELL_WITHOUT_MERCHANT))
         elseif cannotSellReason then
-          tooltip:AddLine(Colors.Grey(L.CANNOT_SELL_THIS_ITEM_NOW))
+          TooltipUtils:AddLine(tooltip, Colors.Grey(L.CANNOT_SELL_THIS_ITEM_NOW))
         else
-          tooltip:AddLine(Colors.Gold(L.CLICK_TO_SELL_MANUALLY))
+          TooltipUtils:AddLine(tooltip, Colors.Gold(L.CLICK_TO_SELL_MANUALLY))
         end
 
         local heading, reasonLine = ItemTooltip:GetSellLines(isJunk, reason)
-        tooltip:AddLine(" ")
-        tooltip:AddLine(heading)
-        tooltip:AddLine(reasonLine)
+        TooltipUtils:AddBlankLine(tooltip)
+        TooltipUtils:AddLine(tooltip, heading)
+        TooltipUtils:AddLine(tooltip, reasonLine)
       end
     },
     -- Exclude button.
@@ -186,13 +187,14 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
       icon = Addon:GetAsset("ban-icon"),
       highlightColor = Colors.Green,
       onClick = function(item)
-        local list = IsShiftKeyDown() and Lists.GlobalExclusions or Lists.ProfileExclusions
+        local list = B.Keys:IsShiftDown() and Lists.GlobalExclusions or Lists.ProfileExclusions
         list:Add(item.id)
       end,
       onUpdateTooltip = function(_, tooltip)
-        tooltip:SetText(L.EXCLUDE)
-        tooltip:AddDoubleLine(L.LEFT_CLICK, L.ADD_TO_LIST:format(Lists.ProfileExclusions.name))
-        tooltip:AddDoubleLine(
+        TooltipUtils:SetText(tooltip, L.EXCLUDE)
+        TooltipUtils:AddDoubleLine(tooltip, L.LEFT_CLICK, L.ADD_TO_LIST:format(Lists.ProfileExclusions.name))
+        TooltipUtils:AddDoubleLine(
+          tooltip,
           Addon:Concat("+", B.Strings.SHIFT_KEY_TEXT, L.LEFT_CLICK),
           L.ADD_TO_LIST:format(Lists.GlobalExclusions.name)
         )
@@ -209,17 +211,17 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
         local isJunk, reason = false, L.ITEM_CANNOT_BE_DESTROYED
         if isDestroyable then isJunk, reason = JunkItemsCache:IsDestroyableJunkItem(item) end
 
-        tooltip:SetText(L.DESTROY)
+        TooltipUtils:SetText(tooltip, L.DESTROY)
         if isDestroyable then
-          tooltip:AddLine(Colors.Gold(L.CLICK_TO_DESTROY_MANUALLY))
+          TooltipUtils:AddLine(tooltip, Colors.Gold(L.CLICK_TO_DESTROY_MANUALLY))
         else
-          tooltip:AddLine(Colors.Grey(L.CANNOT_DESTROY_THIS_ITEM))
+          TooltipUtils:AddLine(tooltip, Colors.Grey(L.CANNOT_DESTROY_THIS_ITEM))
         end
 
         local heading, reasonLine = ItemTooltip:GetDestroyLines(isJunk, reason)
-        tooltip:AddLine(" ")
-        tooltip:AddLine(heading)
-        tooltip:AddLine(reasonLine)
+        TooltipUtils:AddBlankLine(tooltip)
+        TooltipUtils:AddLine(tooltip, heading)
+        TooltipUtils:AddLine(tooltip, reasonLine)
       end
     }
   },
@@ -229,7 +231,7 @@ Components.ItemList = Components.ItemsPanel.Content:AttachComponent(ComponentFac
   end,
 
   addItem = function(itemId)
-    local list = IsShiftKeyDown() and Lists.GlobalInclusions or Lists.ProfileInclusions
+    local list = B.Keys:IsShiftDown() and Lists.GlobalInclusions or Lists.ProfileInclusions
     list:Add(itemId)
   end
 }))
@@ -295,7 +297,7 @@ end
 -- ============================================================================
 
 Addon:GetModule("TickerManager"):NewTicker(1 / 30, function()
-  if not (Addon:IsAtMerchant() and StateManager:GetGlobalState().autoJunkFrame) then
+  if not (B.Merchant:IsOpen() and StateManager:GetGlobalState().autoJunkFrame) then
     wasAutoShown = false
     return
   end

@@ -9,6 +9,7 @@ local JunkItemsCache = Addon:GetModule("JunkItemsCache")
 local L = Addon:GetModule("Locale")
 local StateManager = Addon:GetModule("StateManager")
 local TickerManager = Addon:GetModule("TickerManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 -- ============================================================================
@@ -28,7 +29,7 @@ local rootComponent = Addon.Waffle:Flex({
     --- @class MerchantButtonWidget : ButtonWidget
     local frame = Widgets:Button({
       name = ADDON_NAME .. "_MerchantButton",
-      parent = _G.MerchantFrame,
+      parent = B.Frames.Merchant,
       labelText = JunkItemsCache:GetNumJunkItemsText(),
       labelColor = Colors.Blue,
       enableClickHandling = true,
@@ -37,26 +38,36 @@ local rootComponent = Addon.Waffle:Flex({
       onUpdateTooltip = function(this, tooltip)
         tooltip:SetOwner(this, "ANCHOR_RIGHT")
 
-        if IsAltKeyDown() then
+        if B.Keys:IsAltDown() then
           local item = JunkItemsCache:GetNextDestroyableJunkItem()
           if item then
             tooltip:SetBagItem(item.bag, item.slot)
-            tooltip:AddLine(" ")
-            tooltip:AddDoubleLine(L.RIGHT_CLICK, Colors.Red(L.DESTROY))
+            TooltipUtils:AddBlankLine(tooltip)
+            TooltipUtils:AddDoubleLine(tooltip, L.RIGHT_CLICK, Colors.Red(L.DESTROY))
             tooltip:Show()
             return
           end
 
-          tooltip:AddLine(Colors.White(L.NO_JUNK_ITEMS_TO_DESTROY))
+          TooltipUtils:AddLine(tooltip, Colors.White(L.NO_JUNK_ITEMS_TO_DESTROY))
           tooltip:Show()
           return
         end
 
-        local title = Colors.Blue(ADDON_NAME) .. " " .. JunkItemsCache:GetNumJunkItemsText()
-        tooltip:AddDoubleLine(title, Colors.Grey(Addon.VERSION))
-        tooltip:AddLine(Addon:SubjectDescription(L.LEFT_CLICK, L.START_SELLING))
-        tooltip:AddLine(Addon:SubjectDescription(L.RIGHT_CLICK, L.TOGGLE_JUNK_FRAME))
-        tooltip:AddLine(Addon:SubjectDescription(Addon:Concat("+", B.Strings.ALT_KEY_TEXT, L.RIGHT_CLICK), Colors.Red(L.DESTROY_NEXT_ITEM)))
+        TooltipUtils:AddDoubleLine(tooltip, Colors.Blue(ADDON_NAME), Colors.Grey(B.Game.ADDON_VERSION))
+        TooltipUtils:AddBlankLine(tooltip)
+        TooltipUtils:AddDoubleLine(
+          tooltip,
+          Colors.Yellow(L.JUNK_ITEMS) .. " " .. JunkItemsCache:GetNumJunkItemsText(),
+          B.Money:GetCoinText(JunkItemsCache:GetTotalJunkPrice())
+        )
+        TooltipUtils:AddBlankLine(tooltip)
+        TooltipUtils:AddDoubleLine(tooltip, Colors.Gold(L.LEFT_CLICK), L.START_SELLING)
+        TooltipUtils:AddDoubleLine(tooltip, Colors.Gold(L.RIGHT_CLICK), L.TOGGLE_JUNK_FRAME)
+        TooltipUtils:AddDoubleLine(
+          tooltip,
+          Colors.Gold(Addon:Concat("+", B.Strings.ALT_KEY_TEXT, L.RIGHT_CLICK)),
+          Colors.Red(L.DESTROY_NEXT_ITEM)
+        )
         tooltip:Show()
       end
     })
@@ -141,7 +152,7 @@ rootComponent:Layout()
 
 -- Update visibility and components.
 TickerManager:NewTicker(1 / 30, function()
-  local show = Addon:IsAtMerchant() and StateManager:GetGlobalState().merchantButton
+  local show = B.Merchant:IsOpen() and StateManager:GetGlobalState().merchantButton
   rootComponent:SetVisibility(show and "VISIBLE" or "GONE")
 
   if show then

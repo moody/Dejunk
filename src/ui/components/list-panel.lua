@@ -4,6 +4,7 @@ local Colors = Addon:GetModule("Colors")
 local L = Addon:GetModule("Locale")
 local ListItemParser = Addon:GetModule("ListItemParser")
 local TickerManager = Addon:GetModule("TickerManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local TransportFrame = Addon:GetModule("TransportFrame")
 local Widgets = Addon:GetModule("Widgets")
 
@@ -37,19 +38,20 @@ function ComponentFactory:ListPanel(options)
     titleJustify = "LEFT",
 
     onUpdateTooltip = function(_, tooltip)
-      tooltip:SetText(list.name)
-      tooltip:AddLine(list.description)
-      tooltip:AddLine(" ")
-      tooltip:AddLine(L.LIST_FRAME_TOOLTIP)
-      tooltip:AddLine(" ")
-      tooltip:AddDoubleLine(
+      TooltipUtils:SetText(tooltip, list.name)
+      TooltipUtils:AddLine(tooltip, list.description)
+      TooltipUtils:AddBlankLine(tooltip)
+      TooltipUtils:AddLine(tooltip, L.LIST_FRAME_TOOLTIP)
+      TooltipUtils:AddBlankLine(tooltip)
+      TooltipUtils:AddDoubleLine(
+        tooltip,
         Addon:Concat("+", B.Strings.CTRL_KEY_TEXT, B.Strings.ALT_KEY_TEXT, L.RIGHT_CLICK),
         L.REMOVE_ALL_ITEMS
       )
     end,
 
     onClick = function(button)
-      if button == "RightButton" and IsControlKeyDown() and IsAltKeyDown() then list:RemoveAll() end
+      if button == "RightButton" and B.Keys:IsControlDown() and B.Keys:IsAltDown() then list:RemoveAll() end
     end
   })
 
@@ -63,7 +65,7 @@ function ComponentFactory:ListPanel(options)
     highlightColor = Colors.Blue,
     onClick = function() end,
     onUpdateTooltip = function(_, tooltip)
-      tooltip:SetText(("%s: %s%%"):format(L.LOADING, Colors.Blue(list:GetParsedItemPercentage())))
+      TooltipUtils:SetText(tooltip, ("%s: %s%%"):format(L.LOADING, Colors.Blue(list:GetParsedItemPercentage())))
     end
   }))
   spinner:SetVisibility("GONE")
@@ -85,8 +87,8 @@ function ComponentFactory:ListPanel(options)
     highlightColor = Colors.Yellow,
     onClick = function() TransportFrame:Toggle(list) end,
     onUpdateTooltip = function(_, tooltip)
-      tooltip:SetText(L.TRANSPORT)
-      tooltip:AddLine(L.LIST_FRAME_TRANSPORT_BUTTON_TOOLTIP)
+      TooltipUtils:SetText(tooltip, L.TRANSPORT)
+      TooltipUtils:AddLine(tooltip, L.LIST_FRAME_TRANSPORT_BUTTON_TOOLTIP)
     end
   }))
 
@@ -107,17 +109,20 @@ function ComponentFactory:ListPanel(options)
 
     onUpdateItemTooltip = function(item, tooltip)
       tooltip:SetHyperlink(item.link)
-      tooltip:AddLine(" ")
-      tooltip:AddDoubleLine(L.RIGHT_CLICK, L.REMOVE)
-      tooltip:AddDoubleLine(
+      TooltipUtils:AddBlankLine(tooltip)
+      TooltipUtils:AddDoubleLine(tooltip, L.RIGHT_CLICK, L.REMOVE)
+      TooltipUtils:AddDoubleLine(
+        tooltip,
         Addon:Concat("+", B.Strings.SHIFT_KEY_TEXT, L.RIGHT_CLICK),
         L.ADD_TO_LIST:format(list:GetOpposite().name)
       )
-      tooltip:AddDoubleLine(
+      TooltipUtils:AddDoubleLine(
+        tooltip,
         Addon:Concat("+", B.Strings.CTRL_KEY_TEXT, L.RIGHT_CLICK),
         L.ADD_TO_LIST:format(list:GetSibling():GetOpposite().name)
       )
-      tooltip:AddDoubleLine(
+      TooltipUtils:AddDoubleLine(
+        tooltip,
         Addon:Concat("+", B.Strings.ALT_KEY_TEXT, L.RIGHT_CLICK),
         L.ADD_TO_LIST:format(list:GetSibling().name)
       )
@@ -125,11 +130,11 @@ function ComponentFactory:ListPanel(options)
 
     onItemClick = function(item, button)
       if button == "RightButton" then
-        if IsShiftKeyDown() then
+        if B.Keys:IsShiftDown() then
           list:GetOpposite():Add(item.id)
-        elseif IsControlKeyDown() then
+        elseif B.Keys:IsControlDown() then
           list:GetSibling():GetOpposite():Add(item.id)
-        elseif IsAltKeyDown() then
+        elseif B.Keys:IsAltDown() then
           list:GetSibling():Add(item.id)
         else
           list:Remove(item.id)

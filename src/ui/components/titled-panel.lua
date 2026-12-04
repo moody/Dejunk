@@ -1,4 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local Widgets = Addon:GetModule("Widgets")
 
@@ -12,8 +13,13 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 --- @class TitledPanelComponentOptions
 --- @field titleText string
 --- @field titleJustify? "LEFT" | "CENTER" | "RIGHT" Defaults to `CENTER`.
---- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: Tooltip) Shown while hovering the title bar.
+--- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: GameTooltip) Shown while hovering the title bar.
 --- @field onClick? fun(button: string) Called when the title bar is clicked with the left or right button.
+
+--- @class TitledPanelFooterOptions
+--- @field text string
+--- @field fontObject? Font Defaults to `B.FontObjects.Normal`.
+--- @field color? Color Defaults to `Colors.White`.
 
 -- =============================================================================
 -- ComponentFactory - TitledPanel
@@ -63,7 +69,7 @@ function ComponentFactory:TitledPanel(options)
 
     --- @param parent Frame
     frameFactory = function(parent)
-      local fontString = parent:CreateFontString(nil, "ARTWORK", "GameFontNormal")
+      local fontString = parent:CreateFontString(nil, "ARTWORK", B.FontObjects.Normal:GetName())
       fontString:SetJustifyH(options.titleJustify or "CENTER")
       fontString:SetWordWrap(false)
       fontString:SetText(options.titleText)
@@ -85,6 +91,28 @@ function ComponentFactory:TitledPanel(options)
     titleBarText:WhenFrameReady(function(fontString)
       fontString:SetText(text)
     end)
+  end
+
+  --- Adds a bar below the content with a centered line of text. Call it after the content is built.
+  --- @param footerOptions TitledPanelFooterOptions
+  --- @return TextComponent text
+  function root:AddFooter(footerOptions)
+    local footer = self:AddRow({
+      height = "AUTO",
+      padding = Widgets:Padding(),
+      frameFactory = function(parent)
+        local frame = Widgets:Frame({ parent = parent })
+        frame:SetBackdropColor(Colors.DarkGrey:GetRGB())
+        return frame
+      end
+    })
+
+    return footer:AttachComponent(ComponentFactory:Text({
+      text = footerOptions.text,
+      fontObject = footerOptions.fontObject,
+      color = footerOptions.color,
+      justifyH = "CENTER"
+    }))
   end
 
   return root

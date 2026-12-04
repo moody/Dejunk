@@ -1,5 +1,6 @@
 local Addon = select(2, ...) ---@type Addon
 local ActionCreators = Addon:GetModule("ActionCreators")
+local B = Addon:GetModule("Blizzard")
 local BagItemsCache = Addon:GetModule("BagItemsCache")
 local Colors = Addon:GetModule("Colors")
 local ComponentFactory = Addon:GetModule("ComponentFactory")
@@ -8,12 +9,17 @@ local EventManager = Addon:GetModule("EventManager")
 local Items = Addon:GetModule("Items")
 local L = Addon:GetModule("Locale")
 local StateManager = Addon:GetModule("StateManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 --- @class LootableFrame
 local LootableFrame = Addon:GetModule("LootableFrame")
 
 local LOOTABLE_CARD_COUNT = 5
+local TITLE_TEXT_FORMAT = ("%s %s"):format(
+  Colors.Yellow(L.LOOTABLE_ITEMS),
+  Colors.Grey("(%s)"):format(Colors.White("%s"))
+)
 
 local Components = {}
 
@@ -21,7 +27,11 @@ local Components = {}
 -- Local Functions
 -- ============================================================================
 
+--- The bag items that are lootable and not ignored.
 local lootableItems = {}
+
+--- `true` while the frame is open if `Auto Lootable Frame` opened it.
+local autoOpened = false
 
 --- Item IDs ignored for the remainder of the session.
 --- @type table<number, true>
@@ -41,14 +51,12 @@ end
 local function refreshComponents()
   updateLootableItems()
 
-  if StateManager:GetGlobalState().autoLootableFrame and #lootableItems == 0 then
+  if autoOpened and #lootableItems == 0 then
     LootableFrame:Hide()
     return
   end
 
-  Components.Root.TitleText:GetFrame():SetText(
-    Colors.Yellow(("%s (%s)"):format(L.LOOTABLE_ITEMS, Colors.White(#lootableItems)))
-  )
+  Components.Root.TitleText:SetText(TITLE_TEXT_FORMAT:format(#lootableItems))
 end
 
 -- ============================================================================
@@ -61,11 +69,12 @@ Components.Root = ComponentFactory:Window({
   height = 250,
   frameStrata = "LOW",
   isSpecialFrame = false,
-  titleText = Colors.Yellow(L.LOOTABLE_ITEMS),
+  titleText = TITLE_TEXT_FORMAT:format("-"),
   getPoint = function() return StateManager:GetGlobalState().points.lootableFrame end,
   setPoint = function(point) StateManager:Dispatch(ActionCreators.Global.points.lootableFrame.set(point)) end,
   onResetPoint = function() StateManager:Dispatch(ActionCreators.Global.points.lootableFrame.reset()) end,
-  refresh = refreshComponents
+  refresh = refreshComponents,
+  onHide = function() autoOpened = false end
 })
 
 -- ============================================================================
@@ -85,12 +94,13 @@ Components.LootablePanel = Components.Root:AddColumn({ padding = Widgets:Padding
 Components.ItemList = Components.LootablePanel:AttachComponent(ComponentFactory:ItemList({
   cardCount = LOOTABLE_CARD_COUNT,
   getItems = function() return lootableItems end,
+  emptyText = L.NO_LOOTABLE_ITEMS,
   isItemEnabled = function(item) return not Items:IsItemLocked(item) end,
 
   onUpdateItemTooltip = function(item, tooltip)
     tooltip:SetBagItem(item.bag, item.slot)
-    tooltip:AddLine(" ")
-    tooltip:AddDoubleLine(L.LEFT_CLICK, L.LOOT)
+    TooltipUtils:AddBlankLine(tooltip)
+    TooltipUtils:AddDoubleLine(tooltip, L.LEFT_CLICK, L.LOOT)
   end,
 
   onItemClick = function(item, button)
@@ -98,7 +108,7 @@ Components.ItemList = Components.LootablePanel:AttachComponent(ComponentFactory:
       if Addon:IsBusy() then return end
       if not Items:IsItemStillInBags(item) then return end
       if Items:IsItemLocked(item) then return end
-      C_Container.UseContainerItem(item.bag, item.slot)
+      B.Container:UseItem(item.bag, item.slot)
     end
   end,
 
@@ -109,8 +119,8 @@ Components.ItemList = Components.LootablePanel:AttachComponent(ComponentFactory:
       highlightColor = Colors.Yellow,
       onClick = function(item) ignoredItemIds[item.id] = true end,
       onUpdateTooltip = function(_, tooltip)
-        tooltip:SetText(L.IGNORE)
-        tooltip:AddLine(L.IGNORE_LOOTABLE_ITEM_TOOLTIP)
+        TooltipUtils:SetText(tooltip, L.IGNORE)
+        TooltipUtils:AddLine(tooltip, L.IGNORE_LOOTABLE_ITEM_TOOLTIP)
       end
     }
   }
@@ -134,12 +144,7 @@ function LootableFrame:Toggle()
   if Components.Root:IsVisible() then
     self:Hide()
   else
-    updateLootableItems()
-    if #lootableItems == 0 then
-      Addon:Print(L.NO_LOOTABLE_ITEMS)
-    else
-      self:Show()
-    end
+    self:Show()
   end
 end
 
@@ -160,8 +165,9 @@ EventManager:On(E.BagsUpdated, function()
   updateLootableItems()
 
   if #lootableItems == 0 then
-    LootableFrame:Hide()
+    if autoOpened then LootableFrame:Hide() end
   elseif not Components.Root:IsVisible() then
+    autoOpened = true
     LootableFrame:Show()
   end
 end)

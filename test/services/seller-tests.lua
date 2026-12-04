@@ -10,7 +10,7 @@ local Mocks = require("test/mocks")
 -- ============================================================================
 
 --- The seconds between sales.
-local SALE_SECONDS = 0.2
+local SALE_SECONDS = 0.3
 
 --- Returns `Seller`, a test game, and the spies of the modules it uses, from a new context. The merchant is open,
 --- the bag items cache settles at once, Safe Sell and Auto Sell are off, and nothing is sellable. A test changes a
@@ -20,15 +20,14 @@ local SALE_SECONDS = 0.2
 --- @return SellerTestSpies spies
 local function setupContext()
   local Context = Harness:NewContext()
-  Context.Addon.IS_VANILLA = false
-  Context.Addon.IS_TBC = false
-
   local Game = TestGame:New(Context)
 
   -- The `Addon` helpers that `Seller` calls.
   local AddonSpy = Mocks:CreateSpy(Context.Addon)
-  AddonSpy:Stub("GetLatency"):Returns(SALE_SECONDS)
   AddonSpy:Stub("Print")
+
+  -- The seconds between sales.
+  Mocks:CreateSpy(Game.Blizzard.Utils):Stub("GetLatency"):Returns(SALE_SECONDS)
 
   Mocks:CreateSpy(Context:GetModule("Confirmer")):Stub("IsBusy"):Returns(false)
 
@@ -38,16 +37,13 @@ local function setupContext()
   local BagItemsCacheSpy = Mocks:CreateSpy(BagItemsCache)
   BagItemsCacheSpy:Stub("WhenSettled"):Invokes(function(_, _, callback) callback(true) end)
 
-  local MerchantFrame = {}
-  local MerchantFrameSpy = Mocks:CreateSpy(MerchantFrame)
-  MerchantFrameSpy:Stub("IsShown"):Returns(true)
-  Context:SetGlobal("MerchantFrame", MerchantFrame)
+  Game.Blizzard.Merchant = {}
+  local MerchantSpy = Mocks:CreateSpy(Game.Blizzard.Merchant)
+  MerchantSpy:Stub("IsOpen"):Returns(true)
 
   -- What `Seller` calls to sell an item.
-  local C_Container = {}
-  local ContainerSpy = Mocks:CreateSpy(C_Container)
-  ContainerSpy:Stub("UseContainerItem")
-  Context:SetGlobal("C_Container", C_Container)
+  local ContainerSpy = Mocks:CreateSpy(Game.Blizzard.Container)
+  ContainerSpy:Stub("UseItem")
 
   local JunkFilter = {}
   local JunkFilterSpy = Mocks:CreateSpy(JunkFilter)
@@ -89,7 +85,7 @@ local function setupContext()
     --- Stubs `BagItemsCache:WhenSettled()`, which calls back at once with `true`.
     BagItemsCacheSpy = BagItemsCacheSpy,
 
-    --- Records the `C_Container.UseContainerItem()` calls.
+    --- Records the `B.Container:UseItem()` calls.
     ContainerSpy = ContainerSpy,
 
     --- Stubs the `Items` methods that check whether an item can be sold.
@@ -101,8 +97,8 @@ local function setupContext()
     --- Stubs `JunkItemsCache:GetSellableJunkItems()`, which returns the lowest price first.
     JunkItemsCacheSpy = JunkItemsCacheSpy,
 
-    --- Stubs whether the merchant window is shown.
-    MerchantFrameSpy = MerchantFrameSpy,
+    --- Stubs whether the merchant frame is open.
+    MerchantSpy = MerchantSpy,
 
     --- Stubs the global state, which holds the Safe Sell option.
     StateManagerSpy = StateManagerSpy
@@ -155,20 +151,20 @@ do
 
   advanceSales(Game, 1)
   assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, {
-    { "UseContainerItem", 0, 3 }
+    { "UseItem", 0, 3 }
   }))
 
   advanceSales(Game, 1)
   assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, {
-    { "UseContainerItem", 0, 3 },
-    { "UseContainerItem", 0, 2 }
+    { "UseItem", 0, 3 },
+    { "UseItem", 0, 2 }
   }))
 
   advanceSales(Game, 1)
   assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, {
-    { "UseContainerItem", 0, 3 },
-    { "UseContainerItem", 0, 2 },
-    { "UseContainerItem", 0, 1 }
+    { "UseItem", 0, 3 },
+    { "UseItem", 0, 2 },
+    { "UseItem", 0, 1 }
   }))
 end
 
@@ -204,7 +200,7 @@ do
   spies.JunkItemsCacheSpy:GetStub("GetSellableJunkItems"):Returns({ first, second })
 
   local attempted = {}
-  Game.EventManager:On(Game.E.AttemptedToSellItem, function(item) attempted[#attempted + 1] = item end)
+  Game.EventManager:On(Game.E.AttemptedToSellItem, function(attempt) attempted[#attempted + 1] = attempt.item end)
 
   Seller:Start()
   advanceSales(Game, 2)
@@ -218,14 +214,29 @@ do
   spies.JunkItemsCacheSpy:GetStub("GetSellableJunkItems"):Returns({ { bag = 0, slot = 1 } })
 
   local attemptTypes = {}
-  Game.EventManager:On(Game.E.AttemptedToSellItem, function(_, attemptType)
-    attemptTypes[#attemptTypes + 1] = attemptType
+  Game.EventManager:On(Game.E.AttemptedToSellItem, function(attempt)
+    attemptTypes[#attemptTypes + 1] = attempt.type
   end)
 
   Seller:Start()
   advanceSales(Game, 1)
 
   assert(Matchers:IsDeepEqual(attemptTypes, { "RUN" }))
+end
+
+-- Test: fires `AttemptedToSellItem` with the reason the junk filter gave for the items of a run.
+do
+  local Seller, Game, spies = setupContext()
+  spies.JunkItemsCacheSpy:GetStub("GetSellableJunkItems"):Returns({ { bag = 0, slot = 1 } })
+  spies.JunkFilterSpy:GetStub("IsSellableJunkItem"):Returns(true, "REASON")
+
+  local reasons = {}
+  Game.EventManager:On(Game.E.AttemptedToSellItem, function(attempt) reasons[#reasons + 1] = attempt.reason end)
+
+  Seller:Start()
+  advanceSales(Game, 1)
+
+  assert(Matchers:IsDeepEqual(reasons, { "REASON" }))
 end
 
 -- Test: with Safe Sell on, asks for items up to the Safe Sell limit.
@@ -262,14 +273,14 @@ do
   spies.ItemsSpy:GetStub("IsItemStillInBags"):Invokes(function(_, item) return item ~= gone end)
 
   local attempted = {}
-  Game.EventManager:On(Game.E.AttemptedToSellItem, function(item) attempted[#attempted + 1] = item end)
+  Game.EventManager:On(Game.E.AttemptedToSellItem, function(attempt) attempted[#attempted + 1] = attempt.item end)
 
   Seller:Start()
   advanceSales(Game, 3)
 
   assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, {
-    { "UseContainerItem", 0, 3 },
-    { "UseContainerItem", 0, 1 }
+    { "UseItem", 0, 3 },
+    { "UseItem", 0, 1 }
   }))
   assert(Matchers:IsDeepEqual(attempted, { highest, lowest }))
 end
@@ -284,14 +295,14 @@ do
   spies.ItemsSpy:GetStub("IsItemLocked"):Invokes(function(_, item) return item == locked end)
 
   local attempted = {}
-  Game.EventManager:On(Game.E.AttemptedToSellItem, function(item) attempted[#attempted + 1] = item end)
+  Game.EventManager:On(Game.E.AttemptedToSellItem, function(attempt) attempted[#attempted + 1] = attempt.item end)
 
   Seller:Start()
   advanceSales(Game, 3)
 
   assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, {
-    { "UseContainerItem", 0, 3 },
-    { "UseContainerItem", 0, 1 }
+    { "UseItem", 0, 3 },
+    { "UseItem", 0, 1 }
   }))
   assert(Matchers:IsDeepEqual(attempted, { highest, lowest }))
 end
@@ -306,14 +317,14 @@ do
   spies.ItemsSpy:GetStub("IsItemRefundable"):Invokes(function(_, item) return item == refundable end)
 
   local attempted = {}
-  Game.EventManager:On(Game.E.AttemptedToSellItem, function(item) attempted[#attempted + 1] = item end)
+  Game.EventManager:On(Game.E.AttemptedToSellItem, function(attempt) attempted[#attempted + 1] = attempt.item end)
 
   Seller:Start()
   advanceSales(Game, 3)
 
   assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, {
-    { "UseContainerItem", 0, 3 },
-    { "UseContainerItem", 0, 1 }
+    { "UseItem", 0, 3 },
+    { "UseItem", 0, 1 }
   }))
   assert(Matchers:IsDeepEqual(attempted, { highest, lowest }))
 end
@@ -341,14 +352,14 @@ do
   spies.JunkFilterSpy:GetStub("IsSellableJunkItem"):Invokes(function(_, item) return item ~= stale end)
 
   local attempted = {}
-  Game.EventManager:On(Game.E.AttemptedToSellItem, function(item) attempted[#attempted + 1] = item end)
+  Game.EventManager:On(Game.E.AttemptedToSellItem, function(attempt) attempted[#attempted + 1] = attempt.item end)
 
   Seller:Start()
   advanceSales(Game, 3)
 
   assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, {
-    { "UseContainerItem", 0, 3 },
-    { "UseContainerItem", 0, 1 }
+    { "UseItem", 0, 3 },
+    { "UseItem", 0, 1 }
   }))
   assert(Matchers:IsDeepEqual(attempted, { highest, lowest }))
 end
@@ -357,12 +368,12 @@ end
 -- Tests - Seller:Start() guards
 -- ============================================================================
 
--- Test: prints a message instead of starting when the merchant window is not shown.
+-- Test: prints a message instead of starting when the merchant frame is not shown.
 do
   local Seller, Game, spies = setupContext()
   local item = { bag = 0, slot = 1 }
   spies.JunkItemsCacheSpy:GetStub("GetSellableJunkItems"):Returns({ item })
-  spies.MerchantFrameSpy:GetStub("IsShown"):Returns(false)
+  spies.MerchantSpy:GetStub("IsOpen"):Returns(false)
   local Print = spies.AddonSpy:GetStub("Print")
 
   local started = 0
@@ -447,7 +458,7 @@ end
 -- Tests - Seller:Stop() triggers
 -- ============================================================================
 
--- Test: stops the run when the merchant window closes.
+-- Test: stops the run when the merchant frame closes.
 do
   local Seller, Game, spies = setupContext()
   local first = { bag = 0, slot = 1 }
@@ -516,7 +527,7 @@ do
   assert(#spies.ContainerSpy.calls == 2)
 end
 
--- Test: stops the run when the merchant window is not shown at the next sale.
+-- Test: stops the run when the merchant frame is not shown at the next sale.
 do
   local Seller, Game, spies = setupContext()
   local first = { bag = 0, slot = 1 }
@@ -531,7 +542,7 @@ do
   advanceSales(Game, 1)
   assert(#spies.ContainerSpy.calls == 1)
 
-  spies.MerchantFrameSpy:GetStub("IsShown"):Returns(false)
+  spies.MerchantSpy:GetStub("IsOpen"):Returns(false)
   advanceSales(Game, 1)
 
   assert(#spies.ContainerSpy.calls == 1)
@@ -543,7 +554,7 @@ end
 -- Tests - Seller MerchantShow
 -- ============================================================================
 
--- Test: with Auto Sell on, starts selling once the delay after the merchant window opens has passed.
+-- Test: with Auto Sell on, starts selling once the delay after the merchant frame opens has passed.
 do
   local Seller, Game, spies = setupContext()
   spies.StateManagerSpy:GetStub("GetProfileState"):Returns({ settings = { autoRepair = false, autoSell = true } })
@@ -565,7 +576,7 @@ do
   assert(#spies.ContainerSpy.calls == 0)
 
   advanceSales(Game, 1)
-  assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, { { "UseContainerItem", second.bag, second.slot } }))
+  assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, { { "UseItem", second.bag, second.slot } }))
 end
 
 -- Test: with Auto Sell on, prints nothing when there are no items to sell.
@@ -605,13 +616,13 @@ do
   local item = { bag = 2, slot = 5 }
 
   local attempted = {}
-  Game.EventManager:On(Game.E.AttemptedToSellItem, function(attemptedItem)
-    attempted[#attempted + 1] = attemptedItem
+  Game.EventManager:On(Game.E.AttemptedToSellItem, function(attempt)
+    attempted[#attempted + 1] = attempt.item
   end)
 
   Seller:HandleItem(item)
 
-  assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, { { "UseContainerItem", 2, 5 } }))
+  assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, { { "UseItem", 2, 5 } }))
   assert(Matchers:IsDeepEqual(attempted, { item }))
   assert(not Seller:IsBusy())
 end
@@ -621,8 +632,8 @@ do
   local Seller, Game = setupContext()
 
   local attemptTypes = {}
-  Game.EventManager:On(Game.E.AttemptedToSellItem, function(_, attemptType)
-    attemptTypes[#attemptTypes + 1] = attemptType
+  Game.EventManager:On(Game.E.AttemptedToSellItem, function(attempt)
+    attemptTypes[#attemptTypes + 1] = attempt.type
   end)
 
   Seller:HandleItem({ bag = 2, slot = 5 })
@@ -630,10 +641,37 @@ do
   assert(Matchers:IsDeepEqual(attemptTypes, { "MANUAL" }))
 end
 
--- Test: prints a message instead of selling when the merchant window is not shown.
+-- Test: fires `AttemptedToSellItem` with the reason the junk filter gave for a single item that is sellable junk.
 do
   local Seller, Game, spies = setupContext()
-  spies.MerchantFrameSpy:GetStub("IsShown"):Returns(false)
+  spies.JunkFilterSpy:GetStub("IsSellableJunkItem"):Returns(true, "REASON")
+
+  local reasons = {}
+  Game.EventManager:On(Game.E.AttemptedToSellItem, function(attempt) reasons[#reasons + 1] = attempt.reason end)
+
+  Seller:HandleItem({ bag = 2, slot = 5 })
+
+  assert(Matchers:IsDeepEqual(reasons, { "REASON" }))
+end
+
+-- Test: fires `AttemptedToSellItem` with no reason for a single item that the junk filter does not call sellable junk.
+do
+  local Seller, Game, spies = setupContext()
+  spies.JunkFilterSpy:GetStub("IsSellableJunkItem"):Returns(false, "REASON")
+
+  local attempts = {}
+  Game.EventManager:On(Game.E.AttemptedToSellItem, function(attempt) attempts[#attempts + 1] = attempt end)
+
+  Seller:HandleItem({ bag = 2, slot = 5 })
+
+  assert(#attempts == 1)
+  assert(attempts[1].reason == nil)
+end
+
+-- Test: prints a message instead of selling when the merchant frame is not shown.
+do
+  local Seller, Game, spies = setupContext()
+  spies.MerchantSpy:GetStub("IsOpen"):Returns(false)
   local item = { bag = 2, slot = 5 }
 
   local attempted = 0
@@ -692,7 +730,7 @@ do
   assert(Seller:IsBusy())
 
   advanceSales(Game, 1)
-  assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, { { "UseContainerItem", item.bag, item.slot } }))
+  assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, { { "UseItem", item.bag, item.slot } }))
 end
 
 -- Test: does not start again while waiting.
@@ -750,7 +788,7 @@ do
   assert(not Seller:IsBusy())
 end
 
--- Test: ends the run without a message when the merchant window is not shown after the wait.
+-- Test: ends the run without a message when the merchant frame is not shown after the wait.
 do
   local Seller, Game, spies = setupContext()
   local item = { bag = 0, slot = 1 }
@@ -761,7 +799,7 @@ do
   Game.EventManager:On(Game.E.SellerStarted, function() started = started + 1 end)
 
   Seller:Start()
-  spies.MerchantFrameSpy:GetStub("IsShown"):Returns(false)
+  spies.MerchantSpy:GetStub("IsOpen"):Returns(false)
   callWaiter(WhenSettled, 1)
 
   assert(#GetSellableJunkItems.calls == 0)
@@ -816,8 +854,8 @@ do
 
   assert(#GetSellableJunkItems.calls == 3)
   assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, {
-    { "UseContainerItem", first.bag, first.slot },
-    { "UseContainerItem", second.bag, second.slot }
+    { "UseItem", first.bag, first.slot },
+    { "UseItem", second.bag, second.slot }
   }))
   assert(started == 1)
   assert(stopped == 1)
@@ -839,7 +877,7 @@ do
   advanceSales(Game, 5)
 
   assert(#GetSellableJunkItems.calls == 2)
-  assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, { { "UseContainerItem", item.bag, item.slot } }))
+  assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, { { "UseItem", item.bag, item.slot } }))
   assert(stopped == 1)
 end
 
@@ -869,8 +907,8 @@ do
   advanceSales(Game, 5)
 
   assert(Matchers:IsDeepEqual(spies.ContainerSpy.calls, {
-    { "UseContainerItem", item.bag, item.slot },
-    { "UseContainerItem", sameItemElsewhere.bag, sameItemElsewhere.slot }
+    { "UseItem", item.bag, item.slot },
+    { "UseItem", sameItemElsewhere.bag, sameItemElsewhere.slot }
   }))
 end
 
@@ -961,7 +999,7 @@ do
   -- Only the first item of the second batch is sold.
   local calls = spies.ContainerSpy.calls
   assert(#calls == Seller.SAFE_SELL_LIMIT)
-  assert(Matchers:IsDeepEqual(calls[numFirstBatch + 1], { "UseContainerItem", 1, 1 }))
+  assert(Matchers:IsDeepEqual(calls[numFirstBatch + 1], { "UseItem", 1, 1 }))
   assert(#GetSellableJunkItems.calls == 2)
   assert(stopped == 1)
   assert(not Seller:IsBusy())
@@ -982,7 +1020,7 @@ do
   -- The first batch attempts one fewer than the limit, so the second batch keeps one item.
   local calls = spies.ContainerSpy.calls
   assert(#calls == Seller.SAFE_SELL_LIMIT)
-  assert(Matchers:IsDeepEqual(calls[#calls], { "UseContainerItem", 1, 1 }))
+  assert(Matchers:IsDeepEqual(calls[#calls], { "UseItem", 1, 1 }))
 end
 
 -- Test: with Safe Sell turned on during a run, ends the run at the limit.
