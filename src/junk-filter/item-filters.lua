@@ -1,7 +1,6 @@
 local Addon = select(2, ...) ---@type Addon
 local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
-local EquipmentTypes = Addon:GetModule("EquipmentTypes")
 local ItemQualities = Addon:GetModule("ItemQualities")
 local Items = Addon:GetModule("Items")
 local L = Addon:GetModule("Locale")
@@ -48,6 +47,18 @@ end
 local function getSubclassText(item)
   local qualityColor = Colors.ByQuality[item.quality] or Colors.White
   return Colors.Grey("(%s)"):format(qualityColor(Items:GetItemSubclassName(item)))
+end
+
+--- Returns `true` if the given `item`'s armor or weapon type is selected in the state.
+--- Cloaks never match, since they are Cloth armor every class can wear.
+--- @param item BagItem
+--- @param state EquipmentTypeOptionState
+--- @return boolean
+local function isEquipmentTypeSelected(item, state)
+  if B.InventoryType:IsCloak(item.invType) then return false end
+  if B.ItemClass:IsArmor(item.classId) then return state.armor[item.subclassId] == true end
+  if B.ItemClass:IsWeapon(item.classId) then return state.weapons[item.subclassId] == true end
+  return false
 end
 
 --- Returns the price of the item's whole stack, or `nil` if the item has no value.
@@ -172,7 +183,7 @@ end
 --- @return ItemFilterResult result, string? reason
 function ItemFilters:ExcludeByEquipmentType(item, state, filterType)
   if state.enabled and scopeIncludes(state.scope, filterType) and Items:IsItemEquipment(item) then
-    if EquipmentTypes:IsItemTypeSelected(item, state.armor, state.weapons) then
+    if isEquipmentTypeSelected(item, state) then
       if ItemQualities:IsSelected(item.quality, state.qualities) then
         local typeText = L.EXCLUDE_BY_EQUIPMENT_TYPE_TEXT .. " " .. getSubclassText(item)
         return self.NOT_JUNK, concat(L.PROFILE_OPTIONS_TEXT, typeText)
@@ -236,7 +247,7 @@ end
 --- @return ItemFilterResult result, string? reason
 function ItemFilters:IncludeByEquipmentType(item, state, filterType)
   if state.enabled and scopeIncludes(state.scope, filterType) and Items:IsItemEquipment(item) then
-    if EquipmentTypes:IsItemTypeSelected(item, state.armor, state.weapons) then
+    if isEquipmentTypeSelected(item, state) then
       if ItemQualities:IsSelected(item.quality, state.qualities) then
         local typeText = L.INCLUDE_BY_EQUIPMENT_TYPE_TEXT .. " " .. getSubclassText(item)
         return self.JUNK, concat(L.PROFILE_OPTIONS_TEXT, typeText)
