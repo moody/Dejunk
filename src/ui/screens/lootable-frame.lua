@@ -67,7 +67,6 @@ Components.Root = ComponentFactory:Window({
   name = "LootableFrame",
   width = 250,
   height = 250,
-  frameStrata = "LOW",
   isSpecialFrame = false,
   titleText = TITLE_TEXT_FORMAT:format("-"),
   getPoint = function() return StateManager:GetGlobalState().points.lootableFrame end,
