@@ -80,7 +80,8 @@ function ComponentFactory:Text(options)
     onMeasure = function(fontString, width)
       if not width then
         fontString:SetTextToFit(fontString:GetText())
-        return fontString:GetStringWidth(), fontString:GetStringHeight()
+        -- Round up with a spare pixel so the text is not truncated.
+        return math.ceil(fontString:GetStringWidth()) + 1, fontString:GetStringHeight()
       end
 
       fontString:SetSize(width, 0)
