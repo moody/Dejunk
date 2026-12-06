@@ -2,6 +2,7 @@ local Addon = select(2, ...) ---@type Addon
 local Colors = Addon:GetModule("Colors")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 --- @class ComponentFactory
@@ -16,7 +17,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 --- @field color? Color Checkbox color. Defaults to `Colors.Blue`.
 --- @field get fun(): boolean Returns `true` if the chip is checked.
 --- @field set fun(value: boolean) Called with the new value when clicked.
---- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: Tooltip) Shown while hovering the chip.
+--- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: GameTooltip) Shown while hovering the chip. Defaults to the label as a title.
 
 -- =============================================================================
 -- ComponentFactory - CheckChip
@@ -45,7 +46,10 @@ function ComponentFactory:CheckChip(options)
       local frame = Widgets:Frame({
         parent = parent,
         frameType = "Button",
-        onUpdateTooltip = options.onUpdateTooltip
+        onUpdateTooltip = options.onUpdateTooltip or function(widget, tooltip)
+          tooltip:SetOwner(widget, "ANCHOR_RIGHT")
+          TooltipUtils:SetText(tooltip, options.text)
+        end
       })
       frame:SetBackdropBorderColor(0, 0, 0, 0)
       frame:SetScript("OnClick", function() options.set(not options.get()) end)
@@ -67,6 +71,7 @@ function ComponentFactory:CheckChip(options)
   chip.Label = chip:AttachComponent(ComponentFactory:Text({
     width = "AUTO",
     text = options.text,
+    truncationTooltip = false,
     fontObject = Widgets.CONTROL_FONT
   }))
 

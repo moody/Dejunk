@@ -1,7 +1,6 @@
 local Addon = select(2, ...) ---@type Addon
 local B = Addon:GetModule("Blizzard")
 local E = Addon:GetModule("Events")
-local EquipmentSetsCache = Addon:GetModule("EquipmentSetsCache")
 local EventManager = Addon:GetModule("EventManager")
 local TickerManager = Addon:GetModule("TickerManager")
 
@@ -37,6 +36,10 @@ local cache = {}
 --- The time to stop retrying each slot whose item data is not loaded, by slot key.
 --- @type table<SlotKey, number>
 local pending = {}
+
+--- The slot key of each bag slot that holds an equipment set item.
+--- @type table<SlotKey, true>
+local equipmentSetSlots = {}
 
 --- Increases whenever the cache changes.
 local version = 0
@@ -81,7 +84,7 @@ end
 --- even if `E.Wow.BagUpdateDelayed` does not arrive.
 --- @return boolean
 local function isBurstActive()
-  return burstStartTime ~= nil and B.Utils:GetTime() - burstStartTime < BagItemsCache.BURST_MAX_SECONDS
+  return burstStartTime ~= nil and B.Utils:GetElapsedTime() - burstStartTime < BagItemsCache.BURST_MAX_SECONDS
 end
 
 --- Returns the item cached for the `bag` and `slot`, if it exists.
@@ -100,6 +103,20 @@ local function setCachedItem(bag, slot, item)
   cache[BagItemsCache:GetSlotKey(bag, slot)] = item
 end
 
+--- Adds the slot to `equipmentSetSlots`.
+--- @param bag integer
+--- @param slot integer
+local function setEquipmentSetSlot(bag, slot)
+  equipmentSetSlots[BagItemsCache:GetSlotKey(bag, slot)] = true
+end
+
+--- Refreshes `equipmentSetSlots`. Does nothing on Vanilla and TBC, which have no equipment sets.
+local function refreshEquipmentSetSlots()
+  if B.Game.IS_VANILLA or B.Game.IS_TBC then return end
+  for k in pairs(equipmentSetSlots) do equipmentSetSlots[k] = nil end
+  B.EquipmentSet:ForEachBagSlot(setEquipmentSetSlot)
+end
+
 --- Increases the version and fires the `BagsUpdated` event.
 --- @param noItemsPending boolean
 local function fireBagsUpdated(noItemsPending)
@@ -112,7 +129,7 @@ local function updateCache()
   isDirty = false
   burstStartTime = nil
 
-  EquipmentSetsCache:Refresh()
+  refreshEquipmentSetSlots()
 
   for k in pairs(cache) do cache[k] = nil end
   for k in pairs(pending) do pending[k] = nil end
@@ -123,7 +140,7 @@ local function updateCache()
       if item then
         setCachedItem(bag, slot, item)
       else
-        pending[BagItemsCache:GetSlotKey(bag, slot)] = B.Utils:GetTime() + BagItemsCache.PENDING_DEADLINE_SECONDS
+        pending[BagItemsCache:GetSlotKey(bag, slot)] = B.Utils:GetElapsedTime() + BagItemsCache.PENDING_DEADLINE_SECONDS
       end
     end
   end
@@ -134,7 +151,7 @@ end
 --- Retries the pending slots, and fires `BagsUpdated` if any were cached or dropped.
 local function updatePending()
   local anyResolved = false
-  local now = B.Utils:GetTime()
+  local now = B.Utils:GetElapsedTime()
 
   for key, deadline in pairs(pending) do
     local bag, slot = BagItemsCache:GetSlotFromKey(key)
@@ -154,7 +171,7 @@ end
 local function processWaiters()
   if #queuedWaiters == 0 then return end
 
-  local now = B.Utils:GetTime()
+  local now = B.Utils:GetElapsedTime()
   local isSettled = BagItemsCache:IsSettled()
 
   -- Collect first, so callbacks can add waiters.
@@ -178,7 +195,7 @@ end
 EventManager:Once(E.Wow.PlayerLogin, function()
   -- Starts a burst.
   EventManager:On(E.Wow.BagUpdate, function()
-    burstStartTime = burstStartTime or B.Utils:GetTime()
+    burstStartTime = burstStartTime or B.Utils:GetElapsedTime()
     markDirty()
   end)
 
@@ -253,7 +270,7 @@ end
 --- @param force? boolean Ends a burst in progress, so the cache can update right away.
 function BagItemsCache:WhenSettled(maxWait, callback, force)
   if force then burstStartTime = nil end
-  queuedWaiters[#queuedWaiters + 1] = { callback = callback, deadline = B.Utils:GetTime() + maxWait }
+  queuedWaiters[#queuedWaiters + 1] = { callback = callback, deadline = B.Utils:GetElapsedTime() + maxWait }
 end
 
 --- Returns an integer that identifies the given `bag` and `slot`, for use as a table key.
@@ -296,7 +313,7 @@ function BagItemsCache:CreateItem(bag, slot)
   item.price = price
   item.classId = classId
   item.subclassId = subclassId
-  item.isEquipmentSet = EquipmentSetsCache:IsBagSlotCached(bag, slot)
+  item.isEquipmentSet = equipmentSetSlots[BagItemsCache:GetSlotKey(bag, slot)] == true
 
   return item
 end
@@ -311,12 +328,12 @@ do
   --- @param slot integer
   --- @return BagItem? item
   function BagItemsCache:GetFreshItem(bag, slot)
-    local now = B.Utils:GetTime()
+    local now = B.Utils:GetElapsedTime()
 
     -- Refresh equipment sets once per frame.
     if now ~= lastRefreshTime then
       lastRefreshTime = now
-      EquipmentSetsCache:Refresh()
+      refreshEquipmentSetSlots()
     end
 
     return self:CreateItem(bag, slot)

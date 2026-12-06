@@ -54,7 +54,7 @@ function ComponentFactory:ScrollPanel(options)
   local slider = Widgets:Slider({ orientation = "VERTICAL" })
   slider:SetScript("OnValueChanged", function(_, value)
     local min, max = slider:GetMinMaxValues()
-    scrollFrame:SetVerticalScroll(Clamp(math.floor(value + 0.5), min, max))
+    scrollFrame:SetVerticalScroll(Addon:Clamp(math.floor(value + 0.5), min, max))
   end)
   slider:Hide()
 
@@ -95,7 +95,7 @@ function ComponentFactory:ScrollPanel(options)
 
         local _, max = slider:GetMinMaxValues()
         -- An eighth of the range, from a third of WHEEL_STEP up to WHEEL_STEP.
-        local step = Clamp(max / 8, WHEEL_STEP / 3, WHEEL_STEP)
+        local step = Addon:Clamp(max / 8, WHEEL_STEP / 3, WHEEL_STEP)
         slider:SetValue(getWheelTarget(slider:GetValue(), delta, step, max))
       end)
       return frame

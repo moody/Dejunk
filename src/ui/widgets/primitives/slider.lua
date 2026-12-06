@@ -24,14 +24,14 @@ local Widgets = Addon:GetModule("Widgets")
 --- @return SliderWidget frame
 function Widgets:Slider(options)
   -- Defaults.
-  options.name = Addon:IfNil(options.name, Widgets:GetUniqueName("Slider"))
+  options.name = options.name or Widgets:GetUniqueName("Slider")
   options.frameType = "Slider"
-  options.width = Addon:IfNil(options.width, 12)
-  options.height = Addon:IfNil(options.height, 12)
-  options.orientation = Addon:IfNil(options.orientation, "VERTICAL")
-  options.minValue = Addon:IfNil(options.minValue, 0)
-  options.maxValue = Addon:IfNil(options.maxValue, 1)
-  options.valueStep = Addon:IfNil(options.valueStep, 1)
+  options.width = options.width or 12
+  options.height = options.height or 12
+  options.orientation = options.orientation or "VERTICAL"
+  options.minValue = options.minValue or 0
+  options.maxValue = options.maxValue or 1
+  options.valueStep = options.valueStep or 1
 
   --- @class SliderWidget : FrameWidget, Slider
   local frame = self:Frame(options)

@@ -1,7 +1,8 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local FrameWidgetEvents = Addon:GetModule("FrameWidgetEvents")
-local Tooltip = Addon:GetModule("Tooltip")
+local GameTooltip = B.Frames.GameTooltip
 
 --- @class Widgets
 local Widgets = Addon:GetModule("Widgets")
@@ -13,14 +14,14 @@ local Widgets = Addon:GetModule("Widgets")
 --- @class FrameWidgetOptions
 --- @field name? string Global frame name. Defaults to a unique name.
 --- @field frameType? string Defaults to `Frame`.
---- @field parent? table Defaults to `UIParent`.
+--- @field parent? table Defaults to `B.Frames.UIParent`.
 --- @field points? table[] Points to anchor the frame at, as argument lists for `SetPoint()`.
 --- @field width? integer Defaults to `1`.
 --- @field height? integer Defaults to `1`.
 --- @field frameStrata? FrameStrata
 --- @field clipChildren? boolean Defaults to `true`.
 --- @field backdrop? boolean Defaults to `true`. Without one, the frame has no backdrop methods.
---- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: Tooltip) Shows a tooltip while the frame is hovered.
+--- @field onUpdateTooltip? fun(self: FrameWidget, tooltip: GameTooltip) Shows a tooltip while the frame is hovered.
 --- @field tooltipAnchor? TooltipAnchor Where the tooltip is anchored to the frame. Defaults to `ANCHOR_TOP`.
 --- @field enableClickHandling? boolean Adds a `SetClickHandler()` method.
 --- @field enableDragging? boolean Lets the frame be dragged, and raises it above other frames when shown or clicked.
@@ -49,9 +50,9 @@ local ModifierTypes = {
 }
 
 local function getCurrentModifierValue()
-  local shift = IsShiftKeyDown() and ModifierValues.SHIFT or 0
-  local control = IsControlKeyDown() and ModifierValues.CONTROL or 0
-  local alt = IsLeftAltKeyDown() and ModifierValues.ALT or 0
+  local shift = B.Keys:IsShiftDown() and ModifierValues.SHIFT or 0
+  local control = B.Keys:IsControlDown() and ModifierValues.CONTROL or 0
+  local alt = B.Keys:IsAltDown() and ModifierValues.ALT or 0
   return shift + control + alt
 end
 
@@ -99,11 +100,14 @@ end
 --- @param options FrameWidgetOptions
 --- @return FrameWidget frame
 function Widgets:Frame(options)
+  local hasBackdrop = options.backdrop ~= false
+
   --- @class FrameWidget : Frame, BackdropTemplate
-  local frame = CreateFrame(
+  local frame = B.Utils:CreateFrame(
     options.frameType or "Frame",
     options.name or Widgets:GetUniqueName("Frame"),
-    options.parent or UIParent
+    options.parent or B.Frames.UIParent,
+    hasBackdrop and "BackdropTemplate" or nil
   )
 
   -- Events.
@@ -127,8 +131,7 @@ function Widgets:Frame(options)
   frame:SetClipsChildren(options.clipChildren ~= false)
 
   -- Backdrop.
-  if options.backdrop ~= false then
-    Mixin(frame, BackdropTemplateMixin)
+  if hasBackdrop then
     frame:SetBackdrop(self.BORDER_BACKDROP)
     frame:SetBackdropColor(Colors.Backdrop:GetRGBA(0.95))
     frame:SetBackdropBorderColor(Colors.Black:GetRGBA(1))
@@ -141,7 +144,7 @@ function Widgets:Frame(options)
   -- Points.
   if options.points then
     for _, point in ipairs(options.points) do
-      frame:SetPoint(SafeUnpack(point))
+      frame:SetPoint(unpack(point))
     end
   end
 
@@ -149,13 +152,13 @@ function Widgets:Frame(options)
   if options.onUpdateTooltip then
     -- GameTooltip's `OnUpdate` script will call this function every 0.2 seconds.
     function frame:UpdateTooltip()
-      Tooltip:SetOwner(self, options.tooltipAnchor or "ANCHOR_TOP")
-      options.onUpdateTooltip(self, Tooltip)
-      Tooltip:Show()
+      GameTooltip:SetOwner(self, options.tooltipAnchor or "ANCHOR_TOP")
+      options.onUpdateTooltip(self, GameTooltip)
+      GameTooltip:Show()
     end
 
     frame:SetScript("OnEnter", frame.UpdateTooltip)
-    frame:SetScript("OnLeave", function() Tooltip:Hide() end)
+    frame:SetScript("OnLeave", function() GameTooltip:Hide() end)
   end
 
   -- Click handling.

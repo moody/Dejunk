@@ -1,8 +1,7 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
-local GetItemInfo = C_Item.GetItemInfo or GetItemInfo
-local GetItemInfoInstant = C_Item.GetItemInfoInstant or GetItemInfoInstant
 local TickerManager = Addon:GetModule("TickerManager")
 
 --- @class ListItemParser
@@ -126,7 +125,7 @@ end
 --- @return ListItem? item
 local function getItemById(itemId)
   if not itemCache[itemId] then
-    local name, link, quality, _, _, _, _, _, _, texture, price, classId = GetItemInfo(itemId)
+    local name, link, quality, texture, price, classId = B.Item:GetBasicInfo(itemId)
     if type(link) == "string" then
       --- @class ListItem
       itemCache[itemId] = {
@@ -178,7 +177,7 @@ local function parse(list, itemIds, options)
     if counter >= PARSE_ATTEMPTS_PER_CALL then break end
     counter = counter + 1
 
-    if not GetItemInfoInstant(itemId) then
+    if not B.Item:Exists(itemId) then
       itemIds[itemId] = nil
       EventManager:Fire(E.ListItemCannotBeParsed, list, itemId, silent)
     else

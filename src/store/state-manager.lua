@@ -1,5 +1,6 @@
 local Addon = select(2, ...) ---@type Addon
 local ActionCreators = Addon:GetModule("ActionCreators")
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local DefaultStates = Addon:GetModule("DefaultStates")
 local E = Addon:GetModule("Events")
@@ -35,7 +36,7 @@ EventManager:Once(E.Wow.PlayerLogin, function()
   -- `StateReconciler` had to drop from `profileMap`), fall back to the
   -- default profile and fix the character's own mapping too, so this
   -- does not recur next login.
-  local characterKey = Addon:GetCharacterKey()
+  local characterKey = B.Utils:GetCharacterKey()
   local activeProfileId = initialState.profiles.characterMap[characterKey]
   if activeProfileId ~= nil
       and activeProfileId ~= DefaultStates.DEFAULT_PROFILE_ID
@@ -104,6 +105,13 @@ function StateManager:GetProfileState()
   return state.profiles.profileMap[state.profiles.activeProfileId] or DefaultStates.Profile
 end
 
+--- Returns the state of a profile by ID, if one exists.
+--- @param profileId string
+--- @return ProfileState?
+function StateManager:GetProfileStateById(profileId)
+  return _Store:GetState().profiles.profileMap[profileId]
+end
+
 -- StateManager:GetAllProfiles()
 do
   local profiles = {}
@@ -133,8 +141,8 @@ end
 ---@param profileName? string
 ---@param sourceProfileId? string
 function StateManager:CreateNewProfile(profileName, sourceProfileId)
-  local profileId = Addon:GetShortUID()
-  local characterKey = Addon:GetCharacterKey()
+  local profileId = B.Utils:GetShortUID()
+  local characterKey = B.Utils:GetCharacterKey()
   profileName = profileName or characterKey
   _Store:Dispatch({
     type = Wux.ActionTypes.Batch,

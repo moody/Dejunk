@@ -2,8 +2,7 @@
 
 local Mocks = require("test/mocks")
 
---- A test game that runs the real `EventManager` and `TickerManager`, with `Blizzard` and `EquipmentSetsCache`
---- faked.
+--- A test game that runs the real `EventManager` and `TickerManager`, with `Blizzard` faked.
 --- @class TestGame
 local TestGame = {}
 
@@ -20,12 +19,16 @@ function TestGame:New(context)
     --- @type { bag: integer, slot: integer, itemId: integer? }[]
     slots = {},
 
-    --- The time that `Blizzard.Utils:GetTime()` returns.
+    --- The time that `Blizzard.Utils:GetElapsedTime()` returns.
     time = 0,
 
     --- The seconds left to refund every item, or `nil` if it has no refund window.
     --- @type number?
     refundSeconds = nil,
+
+    --- The bag slots that hold an equipment set item.
+    --- @type { bag: integer, slot: integer }[]
+    equipmentSetSlots = {},
 
     --- The IDs of the items whose data is not loaded. `Blizzard.Item:GetInfo()` returns nothing for them.
     --- @type table<integer, true>
@@ -36,7 +39,18 @@ function TestGame:New(context)
   }
 
   -- `Blizzard`, reading from `game.slots`.
-  local Blizzard = { Container = {}, Item = {}, Utils = {} }
+  local Blizzard = { Container = {}, EquipmentSet = {}, Item = {}, Utils = {} }
+
+  -- The game is Retail: only `IS_RETAIL` is true.
+  Blizzard.Game = {
+    IS_RETAIL = true,
+    IS_VANILLA = false,
+    IS_TBC = false,
+    IS_WRATH = false,
+    IS_CATA = false,
+    IS_MISTS = false,
+    IS_FOREVER = false
+  }
 
   local ContainerSpy = Mocks:CreateSpy(Blizzard.Container)
 
@@ -61,33 +75,32 @@ function TestGame:New(context)
 
   ContainerSpy:Stub("GetRefundSeconds"):Invokes(function() return game.refundSeconds end)
 
+  Mocks:CreateSpy(Blizzard.EquipmentSet):Stub("ForEachBagSlot"):Invokes(function(_, callback)
+    for _, entry in ipairs(game.equipmentSetSlots) do callback(entry.bag, entry.slot) end
+  end)
+
   Mocks:CreateSpy(Blizzard.Item):Stub("GetInfo"):Invokes(function(_, item)
     local itemId = type(item) == "number" and item or tonumber(tostring(item):match("%d+"))
     if game.unloadedItemIds[itemId] then return end
 
     return "Name", 10, "INVTYPE_HEAD", 100, 2, 1
   end)
-  Mocks:CreateSpy(Blizzard.Utils):Stub("GetTime"):Invokes(function() return game.time end)
+  local UtilsSpy = Mocks:CreateSpy(Blizzard.Utils)
+  UtilsSpy:Stub("GetElapsedTime"):Invokes(function() return game.time end)
 
   context:SetModule("Blizzard", Blizzard)
 
   --- The fake `Blizzard` module. A test can add what it needs.
   game.Blizzard = Blizzard
 
-  local EquipmentSetsCache = {}
-  local EquipmentSetsCacheSpy = Mocks:CreateSpy(EquipmentSetsCache)
-  EquipmentSetsCacheSpy:Stub("Refresh")
-  EquipmentSetsCacheSpy:Stub("IsBagSlotCached"):Returns(false)
-  context:SetModule("EquipmentSetsCache", EquipmentSetsCache)
-
   -- The real event and ticker managers, each with a frame that the test drives.
   local tickerFrame = Mocks:CreateFrame()
 
-  context:SetGlobal("CreateFrame", function() return Mocks:CreateFrame() end)
+  UtilsSpy:Stub("CreateFrame"):Returns(Mocks:CreateFrame())
   context:Load("src/events/events.lua")
   context:Load("src/events/event-manager.lua")
 
-  context:SetGlobal("CreateFrame", function() return tickerFrame end)
+  UtilsSpy:GetStub("CreateFrame"):Returns(tickerFrame)
   context:Load("src/utils/ticker-manager.lua")
 
   local EventManager = context:GetModule("EventManager")

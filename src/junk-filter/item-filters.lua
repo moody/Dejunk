@@ -1,7 +1,7 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
-local EquipmentTypes = Addon:GetModule("EquipmentTypes")
-local GetCoinTextureString = C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString or GetCoinTextureString
+local ItemQualities = Addon:GetModule("ItemQualities")
 local Items = Addon:GetModule("Items")
 local L = Addon:GetModule("Locale")
 local Lists = Addon:GetModule("Lists")
@@ -49,6 +49,18 @@ local function getSubclassText(item)
   return Colors.Grey("(%s)"):format(qualityColor(Items:GetItemSubclassName(item)))
 end
 
+--- Returns `true` if the given `item`'s armor or weapon type is selected in the state.
+--- Cloaks never match, since they are Cloth armor every class can wear.
+--- @param item BagItem
+--- @param state EquipmentTypeOptionState
+--- @return boolean
+local function isEquipmentTypeSelected(item, state)
+  if B.InventoryType:IsCloak(item.invType) then return false end
+  if B.ItemClass:IsArmor(item.classId) then return state.armor[item.subclassId] == true end
+  if B.ItemClass:IsWeapon(item.classId) then return state.weapons[item.subclassId] == true end
+  return false
+end
+
 --- Returns the price of the item's whole stack, or `nil` if the item has no value.
 --- @param item BagItem
 --- @return integer?
@@ -70,21 +82,8 @@ end
 --- @param state PriceOptionState
 --- @return string
 local function getPriceReason(labelText, state)
-  local valueText = Colors.Grey("(%s)"):format(Colors.White(GetCoinTextureString(state.value)))
+  local valueText = Colors.Grey("(%s)"):format(Colors.White(B.Money:GetCoinText(state.value)))
   return concat(L.PROFILE_OPTIONS_TEXT, labelText .. " " .. valueText)
-end
-
---- Returns `true` if the given `itemQuality` is enabled within the given `checkboxValues`.
---- @param itemQuality integer
---- @param checkboxValues ItemQualitiesState
-local function isItemQualityCheckboxValueEnabled(itemQuality, checkboxValues)
-  return (
-    (checkboxValues.poor and itemQuality == Enum.ItemQuality.Poor) or
-    (checkboxValues.common and itemQuality == (Enum.ItemQuality.Common or Enum.ItemQuality.Standard)) or
-    (checkboxValues.uncommon and itemQuality == (Enum.ItemQuality.Uncommon or Enum.ItemQuality.Good)) or
-    (checkboxValues.rare and itemQuality == Enum.ItemQuality.Rare) or
-    (checkboxValues.epic and itemQuality == Enum.ItemQuality.Epic)
-  )
 end
 
 -- ============================================================================
@@ -99,7 +98,7 @@ end
 function ItemFilters:ExcludeAboveItemLevel(item, state, filterType)
   if state.enabled and scopeIncludes(state.scope, filterType) and Items:IsItemEquipment(item) then
     if Items:GetItemLevel(item) > state.value then
-      if isItemQualityCheckboxValueEnabled(item.quality, state.qualities) then
+      if ItemQualities:IsSelected(item.quality, state.qualities) then
         local valueText = Colors.Grey("(%s)"):format(Colors.Yellow(state.value))
         return self.NOT_JUNK, concat(L.PROFILE_OPTIONS_TEXT, L.EXCLUDE_ABOVE_ITEM_LEVEL_TEXT .. " " .. valueText)
       end
@@ -153,7 +152,7 @@ end
 function ItemFilters:ExcludeUnboundEquipment(item, state, filterType)
   if state.enabled and scopeIncludes(state.scope, filterType) then
     if Items:IsItemEquipment(item) and not Items:IsItemBound(item) then
-      if isItemQualityCheckboxValueEnabled(item.quality, state.qualities) then
+      if ItemQualities:IsSelected(item.quality, state.qualities) then
         return self.NOT_JUNK, concat(L.PROFILE_OPTIONS_TEXT, L.EXCLUDE_UNBOUND_EQUIPMENT_TEXT)
       end
     end
@@ -169,7 +168,7 @@ end
 --- @return ItemFilterResult result, string? reason
 function ItemFilters:ExcludeWarbandEquipment(item, state, filterType)
   if state.enabled and scopeIncludes(state.scope, filterType) and Items:IsItemWarbandEquipment(item) then
-    if isItemQualityCheckboxValueEnabled(item.quality, state.qualities) then
+    if ItemQualities:IsSelected(item.quality, state.qualities) then
       return self.NOT_JUNK, concat(L.PROFILE_OPTIONS_TEXT, L.EXCLUDE_WARBAND_EQUIPMENT_TEXT)
     end
   end
@@ -184,8 +183,8 @@ end
 --- @return ItemFilterResult result, string? reason
 function ItemFilters:ExcludeByEquipmentType(item, state, filterType)
   if state.enabled and scopeIncludes(state.scope, filterType) and Items:IsItemEquipment(item) then
-    if EquipmentTypes:IsItemTypeSelected(item, state.armor, state.weapons) then
-      if isItemQualityCheckboxValueEnabled(item.quality, state.qualities) then
+    if isEquipmentTypeSelected(item, state) then
+      if ItemQualities:IsSelected(item.quality, state.qualities) then
         local typeText = L.EXCLUDE_BY_EQUIPMENT_TYPE_TEXT .. " " .. getSubclassText(item)
         return self.NOT_JUNK, concat(L.PROFILE_OPTIONS_TEXT, typeText)
       end
@@ -215,7 +214,7 @@ end
 --- @return ItemFilterResult result, string? reason
 function ItemFilters:IncludeByQuality(item, state, filterType)
   if state.enabled and scopeIncludes(state.scope, filterType) then
-    if isItemQualityCheckboxValueEnabled(item.quality, state.qualities) then
+    if ItemQualities:IsSelected(item.quality, state.qualities) then
       return self.JUNK, concat(L.PROFILE_OPTIONS_TEXT, L.INCLUDE_BY_QUALITY_TEXT)
     end
   end
@@ -231,7 +230,7 @@ end
 function ItemFilters:IncludeBelowItemLevel(item, state, filterType)
   if state.enabled and scopeIncludes(state.scope, filterType) and Items:IsItemEquipment(item) then
     if Items:GetItemLevel(item) < state.value then
-      if isItemQualityCheckboxValueEnabled(item.quality, state.qualities) then
+      if ItemQualities:IsSelected(item.quality, state.qualities) then
         local valueText = Colors.Grey("(%s)"):format(Colors.Yellow(state.value))
         return self.JUNK, concat(L.PROFILE_OPTIONS_TEXT, L.INCLUDE_BELOW_ITEM_LEVEL_TEXT .. " " .. valueText)
       end
@@ -248,8 +247,8 @@ end
 --- @return ItemFilterResult result, string? reason
 function ItemFilters:IncludeByEquipmentType(item, state, filterType)
   if state.enabled and scopeIncludes(state.scope, filterType) and Items:IsItemEquipment(item) then
-    if EquipmentTypes:IsItemTypeSelected(item, state.armor, state.weapons) then
-      if isItemQualityCheckboxValueEnabled(item.quality, state.qualities) then
+    if isEquipmentTypeSelected(item, state) then
+      if ItemQualities:IsSelected(item.quality, state.qualities) then
         local typeText = L.INCLUDE_BY_EQUIPMENT_TYPE_TEXT .. " " .. getSubclassText(item)
         return self.JUNK, concat(L.PROFILE_OPTIONS_TEXT, typeText)
       end
@@ -281,7 +280,7 @@ function ItemFilters:ExcludeAbovePrice(item, state, filterType)
   if state.enabled and scopeIncludes(state.scope, filterType) then
     local price = getStackPrice(item)
     if price and price > state.value then
-      if isItemQualityCheckboxValueEnabled(item.quality, state.qualities) then
+      if ItemQualities:IsSelected(item.quality, state.qualities) then
         return self.NOT_JUNK, getPriceReason(L.EXCLUDE_ABOVE_PRICE_TEXT, state)
       end
     end
@@ -299,7 +298,7 @@ function ItemFilters:IncludeBelowPrice(item, state, filterType)
   if state.enabled and scopeIncludes(state.scope, filterType) then
     local price = getStackPrice(item)
     if price and price < state.value then
-      if isItemQualityCheckboxValueEnabled(item.quality, state.qualities) then
+      if ItemQualities:IsSelected(item.quality, state.qualities) then
         return self.JUNK, getPriceReason(L.INCLUDE_BELOW_PRICE_TEXT, state)
       end
     end

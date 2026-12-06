@@ -1,9 +1,9 @@
 local Addon = select(2, ...) ---@type Addon
 local ActionCreators = Addon:GetModule("ActionCreators")
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
-local GetItemInfo = C_Item.GetItemInfo or GetItemInfo
 local Items = Addon:GetModule("Items")
 local L = Addon:GetModule("Locale")
 local ListItemParser = Addon:GetModule("ListItemParser")
@@ -114,7 +114,7 @@ function Mixins:Add(itemId, silent)
 
   if self:Contains(itemId) then
     if not silent then
-      local _, link = GetItemInfo(itemId)
+      local link = B.Item:GetLink(itemId)
       if link then Addon:Print(L.ITEM_ALREADY_ON_LIST:format(link, self.name)) end
     end
   else
@@ -144,12 +144,12 @@ function Mixins:RemoveItemId(itemId, silent)
     self.itemIds[itemId] = nil
     self.save()
     if not silent then
-      local _, link = GetItemInfo(itemId)
+      local link = B.Item:GetLink(itemId)
       if link then Addon:Print(L.ITEM_REMOVED_FROM_LIST:format(link, self.name)) end
     end
   else
     if not silent then
-      local _, link = GetItemInfo(itemId)
+      local link = B.Item:GetLink(itemId)
       if link then Addon:Print(L.ITEM_NOT_ON_LIST:format(link, self.name)) end
     end
   end

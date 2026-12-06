@@ -1,7 +1,8 @@
 local Addon = select(2, ...) ---@type Addon
 local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
-local Tooltip = Addon:GetModule("Tooltip")
+local GameTooltip = B.Frames.GameTooltip
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 
 --- @class ComponentFactory
 local ComponentFactory = Addon:GetModule("ComponentFactory")
@@ -12,7 +13,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 
 --- @class TextComponentOptions
 --- @field text? string Text to show. Defaults to an empty string.
---- @field fontObject? Font | string Font object or font name. Defaults to `B.FontObjects.Normal`.
+--- @field fontObject? Font Defaults to `B.FontObjects.Normal`.
 --- @field color? Color Defaults to `Colors.White`.
 --- @field justifyH? "LEFT" | "CENTER" | "RIGHT" Defaults to `LEFT`.
 --- @field justifyV? "TOP" | "MIDDLE" | "BOTTOM" Defaults to `MIDDLE`.
@@ -48,10 +49,10 @@ function ComponentFactory:Text(options)
 
     --- @param parent Frame
     frameFactory = function(parent)
-      local fontName = type(fontObject) == "string" and fontObject or fontObject:GetName()
+      local fontName = fontObject:GetName()
 
       fontString = parent:CreateFontString(nil, "ARTWORK", fontName)
-      fontString:SetWordWrap(Addon:IfNil(options.wordWrap, true))
+      fontString:SetWordWrap(options.wordWrap ~= false)
       fontString:SetText(text)
 
       fontString:SetPropagateMouseClicks(true)
@@ -59,13 +60,13 @@ function ComponentFactory:Text(options)
       if options.truncationTooltip ~= false then
         fontString:SetScript("OnEnter", function(self)
           if self:IsTruncated() then
-            Tooltip:SetOwner(self, "ANCHOR_TOP")
-            Tooltip:SetText(self:GetText())
-            Tooltip:Show()
+            GameTooltip:SetOwner(self, "ANCHOR_TOP")
+            TooltipUtils:SetText(GameTooltip, self:GetText())
+            GameTooltip:Show()
           end
         end)
         fontString:SetScript("OnLeave", function(self)
-          if self:IsTruncated() then Tooltip:Hide() end
+          if self:IsTruncated() then GameTooltip:Hide() end
         end)
       end
 
@@ -79,7 +80,8 @@ function ComponentFactory:Text(options)
     onMeasure = function(fontString, width)
       if not width then
         fontString:SetTextToFit(fontString:GetText())
-        return fontString:GetStringWidth(), fontString:GetStringHeight()
+        -- Round up with a spare pixel so the text is not truncated.
+        return math.ceil(fontString:GetStringWidth()) + 1, fontString:GetStringHeight()
       end
 
       fontString:SetSize(width, 0)
@@ -88,7 +90,7 @@ function ComponentFactory:Text(options)
   })
 
   --- Sets the font. Does nothing if it is unchanged.
-  --- @param newFontObject Font | string
+  --- @param newFontObject Font
   function root:SetFontObject(newFontObject)
     if newFontObject == fontObject then return end
     fontObject = newFontObject

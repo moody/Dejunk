@@ -6,13 +6,14 @@ local Colors = Addon:GetModule("Colors")
 local Commands = Addon:GetModule("Commands")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
+local GameTooltip = B.Frames.GameTooltip
 local JunkItemsCache = Addon:GetModule("JunkItemsCache")
 local L = Addon:GetModule("Locale")
 local LDB = Addon:GetLibrary("LDB") ---@type LibDataBroker-1.1
 local LDBIcon = Addon:GetLibrary("LDBIcon") ---@type LibDBIcon-1.0
 local StateManager = Addon:GetModule("StateManager")
 local TickerManager = Addon:GetModule("TickerManager")
-local Tooltip = Addon:GetModule("Tooltip")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 
 --- @class MinimapIcon
 local MinimapIcon = Addon:GetModule("MinimapIcon")
@@ -25,36 +26,47 @@ local MinimapIcon = Addon:GetModule("MinimapIcon")
 local function getAnchors(frame)
   local x, y = frame:GetCenter()
   if not x or not y then return "CENTER" end
-  local hhalf = (x > UIParent:GetWidth() * 2 / 3) and "RIGHT" or (x < UIParent:GetWidth() / 3) and "LEFT" or ""
-  local vhalf = (y > UIParent:GetHeight() / 2) and "TOP" or "BOTTOM"
+  local parentWidth, parentHeight = B.Frames.UIParent:GetSize()
+  local hhalf = (x > parentWidth * 2 / 3) and "RIGHT" or (x < parentWidth / 3) and "LEFT" or ""
+  local vhalf = (y > parentHeight / 2) and "TOP" or "BOTTOM"
   return vhalf .. hhalf, frame, (vhalf == "TOP" and "BOTTOM" or "TOP") .. hhalf
 end
 
 --- @param frame Frame
 local function onUpdateTooltip(frame)
-  Tooltip:ClearLines()
+  GameTooltip:ClearLines()
 
-  if IsAltKeyDown() then
+  if B.Keys:IsAltDown() then
     local item = JunkItemsCache:GetNextDestroyableJunkItem()
     if item then
-      Tooltip:SetBagItem(item.bag, item.slot)
-      Tooltip:AddLine(" ")
-      Tooltip:AddDoubleLine(L.RIGHT_CLICK, Colors.Red(L.DESTROY))
-      Tooltip:Show()
+      GameTooltip:SetBagItem(item.bag, item.slot)
+      TooltipUtils:AddBlankLine(GameTooltip)
+      TooltipUtils:AddDoubleLine(GameTooltip, L.RIGHT_CLICK, Colors.Red(L.DESTROY))
+      GameTooltip:Show()
       return
     end
 
-    Tooltip:AddLine(Colors.White(L.NO_JUNK_ITEMS_TO_DESTROY))
-    Tooltip:Show()
+    TooltipUtils:AddLine(GameTooltip, Colors.White(L.NO_JUNK_ITEMS_TO_DESTROY))
+    GameTooltip:Show()
     return
   end
 
-  local title = Colors.Blue(ADDON_NAME) .. " " .. JunkItemsCache:GetNumJunkItemsText()
-  Tooltip:AddDoubleLine(title, Colors.Grey(Addon.VERSION))
-  Tooltip:AddLine(Addon:SubjectDescription(L.LEFT_CLICK, L.TOGGLE_MAIN_WINDOW))
-  Tooltip:AddLine(Addon:SubjectDescription(L.RIGHT_CLICK, L.TOGGLE_JUNK_FRAME))
-  Tooltip:AddLine(Addon:SubjectDescription(Addon:Concat("+", B.Strings.ALT_KEY_TEXT, L.RIGHT_CLICK), Colors.Red(L.DESTROY_NEXT_ITEM)))
-  Tooltip:Show()
+  TooltipUtils:AddDoubleLine(GameTooltip, Colors.Blue(ADDON_NAME), Colors.Grey(B.Game.ADDON_VERSION))
+  TooltipUtils:AddBlankLine(GameTooltip)
+  TooltipUtils:AddDoubleLine(
+    GameTooltip,
+    Colors.Yellow(L.JUNK_ITEMS) .. " " .. JunkItemsCache:GetNumJunkItemsText(),
+    B.Money:GetCoinText(JunkItemsCache:GetTotalJunkPrice())
+  )
+  TooltipUtils:AddBlankLine(GameTooltip)
+  TooltipUtils:AddDoubleLine(GameTooltip, Colors.Gold(L.LEFT_CLICK), L.TOGGLE_MAIN_WINDOW)
+  TooltipUtils:AddDoubleLine(GameTooltip, Colors.Gold(L.RIGHT_CLICK), L.TOGGLE_JUNK_FRAME)
+  TooltipUtils:AddDoubleLine(
+    GameTooltip,
+    Colors.Gold(Addon:Concat("+", B.Strings.ALT_KEY_TEXT, L.RIGHT_CLICK)),
+    Colors.Red(L.DESTROY_NEXT_ITEM)
+  )
+  GameTooltip:Show()
 end
 
 -- =============================================================================
@@ -68,26 +80,26 @@ EventManager:Once(E.StoreCreated, function()
     icon = Addon:GetAsset("dejunk-icon"),
 
     OnClick = function(_, button)
-      if button == "LeftButton" and not IsAltKeyDown() then
+      if button == "LeftButton" and not B.Keys:IsAltDown() then
         Commands.options()
       end
 
       if button == "RightButton" then
-        if IsAltKeyDown() then Commands.destroy() else Commands.junk() end
+        if B.Keys:IsAltDown() then Commands.destroy() else Commands.junk() end
       end
     end,
 
     --- @param frame Frame|any
     OnEnter = function(frame)
       -- Tooltip will repeatedly call `UpdateTooltip()` on the frame when passed to `SetOwner()`.
-      Tooltip:SetOwner(frame, "ANCHOR_NONE")
-      Tooltip:SetPoint(getAnchors(frame))
+      GameTooltip:SetOwner(frame, "ANCHOR_NONE")
+      GameTooltip:SetPoint(getAnchors(frame))
       frame.UpdateTooltip = onUpdateTooltip
       frame:UpdateTooltip()
     end,
 
     OnLeave = function()
-      Tooltip:Hide()
+      GameTooltip:Hide()
     end,
   })
 

@@ -2,6 +2,7 @@ local Addon = select(2, ...) ---@type Addon
 local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local L = Addon:GetModule("Locale")
+local TooltipUtils = Addon:GetModule("TooltipUtils")
 local Widgets = Addon:GetModule("Widgets")
 
 --- @class ComponentFactory
@@ -20,7 +21,7 @@ local ComponentFactory = Addon:GetModule("ComponentFactory")
 --- @field onDuplicate fun(profile: ProfileState)
 --- @field onReset fun(profile: ProfileState)
 --- @field onDelete fun(profile: ProfileState)
---- @field onUpdateTooltip? fun(profile: ProfileState, tooltip: Tooltip) Shown while hovering the card.
+--- @field onUpdateTooltip? fun(profile: ProfileState, tooltip: GameTooltip) Shown while hovering the card.
 
 -- =============================================================================
 -- ComponentFactory - ProfileCard
@@ -73,7 +74,7 @@ function ComponentFactory:ProfileCard(options)
         frameType = "Button",
         tooltipAnchor = "ANCHOR_LEFT",
 
-        --- @param tooltip Tooltip
+        --- @param tooltip GameTooltip
         onUpdateTooltip = function(_, tooltip)
           if profile and options.onUpdateTooltip then
             options.onUpdateTooltip(profile, tooltip)
@@ -130,7 +131,7 @@ function ComponentFactory:ProfileCard(options)
     highlightColor = Colors.Blue,
     width = ComponentFactory.CARD_BUTTON_WIDTH,
     onClick = function() if profile then options.onRename(profile) end end,
-    onUpdateTooltip = function(_, tooltip) tooltip:SetText(L.RENAME) end
+    onUpdateTooltip = function(_, tooltip) TooltipUtils:SetText(tooltip, L.RENAME) end
   }))
 
   root:AttachComponent(ComponentFactory:IconButton({
@@ -138,7 +139,7 @@ function ComponentFactory:ProfileCard(options)
     highlightColor = Colors.Green,
     width = ComponentFactory.CARD_BUTTON_WIDTH,
     onClick = function() if profile then options.onDuplicate(profile) end end,
-    onUpdateTooltip = function(_, tooltip) tooltip:SetText(L.DUPLICATE) end
+    onUpdateTooltip = function(_, tooltip) TooltipUtils:SetText(tooltip, L.DUPLICATE) end
   }))
 
   root:AttachComponent(ComponentFactory:IconButton({
@@ -146,7 +147,7 @@ function ComponentFactory:ProfileCard(options)
     highlightColor = Colors.Yellow,
     width = ComponentFactory.CARD_BUTTON_WIDTH,
     onClick = function() if profile then options.onReset(profile) end end,
-    onUpdateTooltip = function(_, tooltip) tooltip:SetText(L.RESET) end
+    onUpdateTooltip = function(_, tooltip) TooltipUtils:SetText(tooltip, L.RESET) end
   }))
 
   local deleteButton = root:AttachComponent(ComponentFactory:IconButton({
@@ -154,7 +155,7 @@ function ComponentFactory:ProfileCard(options)
     highlightColor = Colors.Red,
     width = ComponentFactory.CARD_BUTTON_WIDTH,
     onClick = function() if profile then options.onDelete(profile) end end,
-    onUpdateTooltip = function(_, tooltip) tooltip:SetText(L.DELETE) end
+    onUpdateTooltip = function(_, tooltip) TooltipUtils:SetText(tooltip, L.DELETE) end
   }))
 
   -- Rename and delete are dimmed and disabled for a protected profile.

@@ -9,15 +9,6 @@ local Addon = select(2, ...)
 -- Addon - Constants
 -- ============================================================================
 
-Addon.VERSION = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version")
-Addon.IS_RETAIL = WOW_PROJECT_ID == WOW_PROJECT_MAINLINE
-Addon.IS_VANILLA = WOW_PROJECT_ID == WOW_PROJECT_CLASSIC
-Addon.IS_TBC = WOW_PROJECT_ID == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
-Addon.IS_WRATH = WOW_PROJECT_ID == WOW_PROJECT_WRATH_CLASSIC
-Addon.IS_CATA = WOW_PROJECT_ID == WOW_PROJECT_CATACLYSM_CLASSIC
-Addon.IS_MISTS = WOW_PROJECT_ID == WOW_PROJECT_MISTS_CLASSIC
-Addon.IS_FOREVER = WOW_PROJECT_ID == WOW_PROJECT_CAMELOT
-
 --@debug@
 Addon.IS_DEBUG = false
 --@end-debug@
@@ -26,23 +17,13 @@ Addon.IS_DEBUG = false
 -- Addon - Methods
 -- ============================================================================
 
---- Returns a string in the format: `"CharName-RealmName"`. On Forever it is the full name alone, since the realm
---- there is not guaranteed to be unique.
---- @return string
-function Addon:GetCharacterKey()
-  if Addon.IS_FOREVER then return GetUnitName("player") end
-  return ("%s-%s"):format(UnitName("player"), GetNormalizedRealmName())
-end
-
---- Returns a 64-bit unique identifier.
---- @return string
-function Addon:GetShortUID()
-  return ("%04x%04x%04x%04x"):format(
-    fastrandom(0, 0xFFFF),
-    fastrandom(0, 0xFFFF),
-    fastrandom(0, 0xFFFF),
-    fastrandom(0, 0xFFFF)
-  )
+--- Returns `value` limited to the range from `min` to `max`.
+--- @param value number
+--- @param min number
+--- @param max number
+--- @return number
+function Addon:Clamp(value, min, max)
+  return math.max(min, math.min(value, max))
 end
 
 -- Addon:GetModule()
@@ -85,15 +66,6 @@ function Addon:GetAsset(fileName)
   return ("Interface\\AddOns\\%s\\assets\\%s"):format(ADDON_NAME, fileName)
 end
 
---- Returns the current highest latency value in seconds.
---- @param minLatency? number
---- @return number latency value will always be `>= 0.2` seconds
-function Addon:GetLatency(minLatency)
-  local _, _, home, world = GetNetStats()
-  local latency = max(home, world) * 0.001
-  return max(latency, minLatency or 0.2)
-end
-
 -- Addon:Concat(), Addon:SubjectDescription()
 do
   local Colors = Addon:GetModule("Colors")
@@ -118,16 +90,6 @@ do
   end
 end
 
---- Returns `value` if it is not nil; otherwise, returns `default`.
---- @generic T1, T2
---- @param value? T1
---- @param default T2
---- @return T1|T2 value
-function Addon:IfNil(value, default)
-  if value == nil then return default end
-  return value
-end
-
 -- Addon:IsBusy()
 do
   local Confirmer = Addon:GetModule("Confirmer")
@@ -142,12 +104,6 @@ do
     if Confirmer:IsBusy() then return true, L.IS_BUSY_CONFIRMING_ITEMS end
     return false
   end
-end
-
---- Returns `true` if the player is interacting with a merchant.
---- @return boolean
-function Addon:IsAtMerchant()
-  return (MerchantFrame and MerchantFrame:IsShown()) or false
 end
 
 -- Addon:ForcePrint(), Addon:Print(), Addon:PrintVerbose(), Addon:Debug()
@@ -179,7 +135,7 @@ do
   --- @param ... any
   function Addon:Debug(...)
     if self.IS_DEBUG ~= true then return end
-    print(date("%H:%M:%S"), Colors.Red("[Debug]"), ...)
+    print(Colors.Red("[Debug]"), ...)
   end
 
   --- Dumps the given value.

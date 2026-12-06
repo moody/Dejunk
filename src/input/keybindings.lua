@@ -28,7 +28,7 @@ local buttons = {}
 
 --- Owner of every override binding Dejunk sets. It also receives keyboard
 --- input while a binding is waiting for a key.
-local BindingFrame = B.Utils:CreateFrame("Frame", nil, UIParent)
+local BindingFrame = B.Utils:CreateFrame("Frame", nil, B.Frames.UIParent)
 BindingFrame:EnableKeyboard(false)
 BindingFrame:SetSize(1, 1)
 BindingFrame:SetPoint("CENTER")
@@ -57,6 +57,7 @@ local handlers = {
   toggleMainWindow = Commands.options,
   toggleJunkFrame = Commands.junk,
   toggleLootableFrame = Commands.loot,
+  toggleExpendableItemsFrame = Commands.expendable,
   startSelling = Commands.sell,
   destroyNextItem = Commands.destroy,
   addOrRemoveProfileInclusions = function() addOrRemoveTooltipItem("ProfileInclusions") end,
@@ -141,6 +142,7 @@ end
 --- @param bindingName BindingName
 function Keybindings:RemoveKey(bindingName)
   StateManager:Dispatch(ActionCreators.Global.patchKeybindings({ [bindingName] = DefaultStates.UNBOUND_KEY }))
+  EventManager:Fire(E.KeybindingRemoved, bindingName)
 end
 
 --- Sets the saved keys again, debouncing until lockdown ends if necessary.

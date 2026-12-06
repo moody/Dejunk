@@ -1,8 +1,10 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
 local Destroyer = Addon:GetModule("Destroyer")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
+local ExpendableItemsFrame = Addon:GetModule("ExpendableItemsFrame")
 local JunkFrame = Addon:GetModule("JunkFrame")
 local L = Addon:GetModule("Locale")
 local LootableFrame = Addon:GetModule("LootableFrame")
@@ -18,19 +20,18 @@ local Commands = Addon:GetModule("Commands")
 
 -- Register the `/dejunk` slash command on login.
 EventManager:Once(E.Wow.PlayerLogin, function()
-  SLASH_DEJUNK1 = "/dejunk"
-  SlashCmdList.DEJUNK = function(msg)
-    msg = strlower(msg or "")
+  B.Utils:RegisterSlashCommand("DEJUNK", { "/dejunk" }, function(message)
+    message = string.lower(message or "")
 
     -- Split message into args.
     local args = {}
-    for arg in msg:gmatch("%S+") do args[#args + 1] = strlower(arg) end
+    for arg in message:gmatch("%S+") do args[#args + 1] = string.lower(arg) end
 
     -- First arg is command name.
     local key = table.remove(args, 1) or "options"
     key = type(Commands[key]) == "function" and key or "help"
-    Commands[key](SafeUnpack(args))
-  end
+    Commands[key](unpack(args))
+  end)
 end)
 
 -- ============================================================================
@@ -57,6 +58,8 @@ function Commands.help()
   printCommand("destroy", L.COMMAND_DESCRIPTION_DESTROY)
   printCommand("junk", L.COMMAND_DESCRIPTION_JUNK)
   printCommand("loot", L.COMMAND_DESCRIPTION_LOOT)
+  printCommand("expendable", L.COMMAND_DESCRIPTION_EXPENDABLE)
+  printCommand("log", L.COMMAND_DESCRIPTION_LOG)
   printCommand("profiles", L.COMMAND_DESCRIPTION_PROFILES)
   printCommand("help", L.COMMAND_DESCRIPTION_HELP)
 end
@@ -74,6 +77,16 @@ end
 --- Toggles the `LootableFrame`.
 function Commands.loot()
   LootableFrame:Toggle()
+end
+
+--- Toggles the `ExpendableItemsFrame`.
+function Commands.expendable()
+  ExpendableItemsFrame:Toggle()
+end
+
+--- Toggles the `MainWindow` on the log screen.
+function Commands.log()
+  MainWindow:Toggle("LOG")
 end
 
 --- Toggles the `MainWindow` on the profiles screen.

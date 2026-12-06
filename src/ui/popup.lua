@@ -39,14 +39,7 @@ local function handlePopup(popup)
 end
 
 EventManager:On(E.StateUpdated, function()
-  if type(StaticPopup_ForEachShownDialog) == "function" then
-    StaticPopup_ForEachShownDialog(handlePopup)
-  else
-    for i = 1, STATICPOPUP_NUMDIALOGS do
-      local popup = _G["StaticPopup" .. i]
-      handlePopup(popup)
-    end
-  end
+  B.Popup:ForEachShown(handlePopup)
 end)
 
 -- ============================================================================
@@ -55,18 +48,8 @@ end)
 
 local function registerPopup(popupKey, popup)
   Popup.keys[popupKey] = true
-  StaticPopupDialogs[popupKey] = popup
+  B.Popup:Register(popupKey, popup)
   return popupKey, popup
-end
-
-local function getButton1(popup)
-  if type(popup.GetButton1) == "function" then return popup:GetButton1() end
-  return popup.button1
-end
-
-local function getEditBox(popup)
-  if type(popup.GetEditBox) == "function" then return popup:GetEditBox() end
-  return popup.editBox
 end
 
 --- Registers a single-edit-box popup and returns a `show(options)` function
@@ -87,7 +70,7 @@ local function newTextInputPopup(popupKey, parse)
     hasEditBox = true,
     EditBoxOnEscapePressed = function(self) self:GetParent():Hide() end,
     EditBoxOnTextChanged = function(self)
-      getButton1(self:GetParent()):SetEnabled(parse(self:GetText()) ~= nil)
+      B.Popup:GetButton1(self:GetParent()):SetEnabled(parse(self:GetText()) ~= nil)
     end,
   })
 
@@ -96,7 +79,7 @@ local function newTextInputPopup(popupKey, parse)
 
     popup.EditBoxOnEnterPressed = function(self)
       local parent = self:GetParent()
-      if getButton1(parent):IsEnabled() then
+      if B.Popup:GetButton1(parent):IsEnabled() then
         if options.onAccept then options.onAccept(self, parse(self:GetText())) end
         parent:Hide()
       end
@@ -104,22 +87,22 @@ local function newTextInputPopup(popupKey, parse)
 
     popup.OnAccept = function(self)
       if options.onAccept then
-        options.onAccept(self, parse(getEditBox(self):GetText()))
+        options.onAccept(self, parse(B.Popup:GetEditBox(self):GetText()))
       end
     end
     popup.OnCancel = options.onCancel
 
     popup.OnShow = function(self)
-      local editBox = getEditBox(self)
+      local editBox = B.Popup:GetEditBox(self)
       editBox:SetText(options.initialValue or "")
       editBox:HighlightText()
       editBox:SetCursorPosition(editBox:GetNumLetters())
-      getButton1(self):SetEnabled(parse(editBox:GetText()) ~= nil)
+      B.Popup:GetButton1(self):SetEnabled(parse(editBox:GetText()) ~= nil)
       if options.onShow then options.onShow(self) end
     end
     popup.OnHide = options.onHide
 
-    StaticPopup_Show(popupKey)
+    B.Popup:Show(popupKey)
   end
 end
 
@@ -148,7 +131,7 @@ do
     popup.OnShow = options.onShow
     popup.OnHide = options.onHide
 
-    StaticPopup_Show(popupKey)
+    B.Popup:Show(popupKey)
   end
 end
 
@@ -156,8 +139,8 @@ end
 do
   local show = newTextInputPopup("DEJUNK_GET_INTEGER_POPUP", function(value)
     local value = tonumber(value or "", 10)
-    local isInt = type(value) == "number" and value == floor(value)
-    return isInt and floor(value) or nil
+    local isInt = type(value) == "number" and value == math.floor(value)
+    return isInt and math.floor(value) or nil
   end)
 
   --- Shows a popup requiring a valid integer input.

@@ -1,4 +1,5 @@
 local Addon = select(2, ...) ---@type Addon
+local B = Addon:GetModule("Blizzard")
 local BagItemsCache = Addon:GetModule("BagItemsCache")
 local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager")
@@ -28,7 +29,7 @@ local cacheClearedTime = 0
 local function clearCache()
   for k in pairs(cachedResults) do cachedResults[k] = nil end
   for k in pairs(cachedItemIds) do cachedItemIds[k] = nil end
-  cacheClearedTime = GetTime()
+  cacheClearedTime = B.Utils:GetElapsedTime()
 end
 
 -- Clear the cache when anything that decides it changes.
@@ -82,11 +83,11 @@ function DejunkApi:IsJunk(bagId, slotId)
   if StateManager:GetStore() == nil then return false end
 
   -- Clear the cache if at least 1 second has passed.
-  if GetTime() - cacheClearedTime >= 1 then clearCache() end
+  if B.Utils:GetElapsedTime() - cacheClearedTime >= 1 then clearCache() end
 
   -- Use the cached result while the slot still holds the same item.
   local key = BagItemsCache:GetSlotKey(bagId, slotId)
-  local itemId = C_Container.GetContainerItemID(bagId, slotId)
+  local itemId = B.Container:GetItemId(bagId, slotId)
   if itemId and cachedItemIds[key] == itemId then return cachedResults[key] end
   cachedItemIds[key] = itemId
 
