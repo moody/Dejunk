@@ -27,10 +27,10 @@ function Mocks:CreateFrame(frameType, parent)
       scripts = {},
       --- Last value from `SetEnabled()`.
       enabled = true,
-      --- Last value from `SetPropagateMouseClicks()`.
-      propagatesClicks = false,
-      --- Last value from `SetPropagateMouseMotion()`.
-      propagatesMotion = false
+      --- Last value from `EnableMouse()`.
+      mouseEnabled = true,
+      --- Returned by `IsMouseOver()`.
+      mouseOver = false
     }
   }
 
@@ -67,12 +67,12 @@ function Mocks:CreateFrame(frameType, parent)
 
   function MockFrame:SetHeight() end
 
-  function MockFrame:SetPropagateMouseClicks(propagate)
-    self._test.propagatesClicks = propagate
+  function MockFrame:EnableMouse(enabled)
+    self._test.mouseEnabled = enabled
   end
 
-  function MockFrame:SetPropagateMouseMotion(propagate)
-    self._test.propagatesMotion = propagate
+  function MockFrame:IsMouseOver()
+    return self._test.mouseOver == true
   end
 
   if frameType == "Button" or frameType == "EditBox" then
