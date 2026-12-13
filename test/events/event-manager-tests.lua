@@ -9,14 +9,20 @@ local Mocks = require("test/mocks")
 -- ============================================================================
 
 --- Returns `EventManager`, `Events`, and the event frame it creates, from a new context.
+--- @param inCombat? boolean Defaults to `false`.
 --- @return EventManager EventManager
 --- @return table E
 --- @return MockFrame eventFrame
-local function loadEventManager()
+local function loadEventManager(inCombat)
   local eventFrame = Mocks:CreateFrame()
 
   local Context = Harness:NewContext()
-  Context:SetModule("Blizzard", { Utils = { CreateFrame = function() return eventFrame end } })
+  Context:SetModule("Blizzard", {
+    Utils = {
+      CreateFrame = function() return eventFrame end,
+      InCombatLockdown = function() return inCombat == true end
+    }
+  })
   Context:Load("src/events/events.lua")
   Context:Load("src/events/event-manager.lua")
 
@@ -501,6 +507,34 @@ do
 
   EventManager:Fire(event)
   assert(Matchers:IsDeepEqual(log, { "on", "once", "on" }))
+end
+
+-- ============================================================================
+-- Tests - EventManager:WhenOutOfCombat()
+-- ============================================================================
+
+-- Test: the function is called right away out of combat.
+do
+  local EventManager = loadEventManager()
+  local log = {}
+
+  EventManager:WhenOutOfCombat(record(log, "called"))
+
+  assert(Matchers:IsDeepEqual(log, { "called" }))
+end
+
+-- Test: in combat, the function is called once, when combat ends.
+do
+  local EventManager, E = loadEventManager(true)
+  local log = {}
+
+  EventManager:WhenOutOfCombat(record(log, "called"))
+  assert(#log == 0)
+
+  EventManager:Fire(E.Wow.PlayerRegenEnabled)
+  EventManager:Fire(E.Wow.PlayerRegenEnabled)
+
+  assert(Matchers:IsDeepEqual(log, { "called" }))
 end
 
 -- ============================================================================
