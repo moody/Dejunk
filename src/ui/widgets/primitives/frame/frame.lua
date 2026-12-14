@@ -64,16 +64,20 @@ end
 --- @type table<FrameWidget, boolean>
 local propagatesWhenDisabled = setmetatable({}, { __mode = "k" })
 
---- Passes the frame's clicks and motion through while it is disabled and set to propagate.
+--- Turns the frame's mouse off while it is disabled and set to propagate.
 --- @param frame FrameWidget
 local function refreshPropagation(frame)
   local propagate = propagatesWhenDisabled[frame] and not frame:GetEventValue("ENABLED")
-  frame:SetPropagateMouseClicks(propagate)
-  frame:SetPropagateMouseMotion(propagate)
+  frame:EnableMouse(not propagate)
+
+  -- The mouse may have left while it was off.
+  if not propagate and frame:GetEventValue("HOVERED") and not frame:IsMouseOver() then
+    frame:FireEvent("HOVERED", false)
+  end
 end
 
---- Sets whether the frame passes its mouse to the frame beneath it while disabled. Takes over the frame's
---- mouse propagation, and has no effect on a frame that does not take the mouse. Returns the frame.
+--- Sets whether the frame passes the mouse to the frame beneath it while disabled. Takes over
+--- `EnableMouse()`, so use it only on a frame that takes the mouse. Returns the frame.
 --- @param frame FrameWidget
 --- @param propagate boolean
 --- @return FrameWidget frame

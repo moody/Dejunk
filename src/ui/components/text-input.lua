@@ -59,7 +59,6 @@ function ComponentFactory:TextInput(options)
       editBox:SetAutoFocus(false)
       editBox:SetMultiLine(false)
       editBox:SetCountInvisibleLetters(true)
-      editBox:SetPropagateMouseMotion(true)
 
       local leftInset, rightInset = Widgets:Padding(), Widgets:Padding(0.5)
       editBox:SetTextInsets(leftInset, rightInset, 0, 0)
@@ -100,6 +99,11 @@ function ComponentFactory:TextInput(options)
     end
 
     frame:SetScript("OnMouseDown", function() editBox:SetFocus() end)
+
+    -- The box stays hovered while the mouse is over the edit box.
+    local function refreshHovered() frame:FireEvent("HOVERED", frame:IsMouseOver()) end
+    editBox:HookScript("OnEnter", refreshHovered)
+    editBox:HookScript("OnLeave", refreshHovered)
 
     frame:OnEvent("FOCUSED", refreshBorder)
     frame:OnEvent("HOVERED", refreshBorder)

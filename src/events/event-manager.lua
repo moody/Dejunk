@@ -1,5 +1,6 @@
 local _, Addon = ...
 local B = Addon:GetModule("Blizzard")
+local E = Addon:GetModule("Events")
 local EventManager = Addon:GetModule("EventManager") ---@class EventManager
 
 -- ============================================================================
@@ -92,6 +93,18 @@ function EventManager:WaitForFirst(event, func)
   end
 end
 
+--- Calls a function once with no arguments: immediately out of combat, otherwise when combat ends.
+--- @param func function
+function EventManager:WhenOutOfCombat(func)
+  assert(type(func) == "function")
+
+  if B.Utils:InCombatLockdown() then
+    register(E.Wow.PlayerRegenEnabled, function() func() end, true)
+  else
+    func()
+  end
+end
+
 --- Calls all registered handlers for a specified event, in registration order.
 --- Handlers registered while the event fires wait for the next time it fires.
 --- @param event string
@@ -141,6 +154,6 @@ frame:SetScript("OnEvent", function(_, event, ...)
   EventManager:Fire(event, ...)
 end)
 
-for _, event in pairs(Addon:GetModule("Events").Wow) do
+for _, event in pairs(E.Wow) do
   frame:RegisterEvent(event)
 end

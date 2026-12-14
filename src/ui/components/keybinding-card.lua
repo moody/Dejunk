@@ -98,10 +98,6 @@ function ComponentFactory:KeybindingCard(options)
       box.label:SetPoint("RIGHT", box, -Widgets:Padding(0.5), 0)
       box.label:SetWordWrap(false)
 
-      -- Pass the mouse through to the card, which handles clicks.
-      box:SetPropagateMouseClicks(true)
-      box:SetPropagateMouseMotion(true)
-
       return box
     end
   }):WhenFrameReady(function(box)

@@ -1,7 +1,6 @@
 --- @diagnostic disable: undefined-global, missing-fields
 
 local Harness = require("test/harness")
-local Matchers = require("test/matchers")
 local Mocks = require("test/mocks")
 
 -- ============================================================================
@@ -39,18 +38,11 @@ local function newFrame(options)
   return Widgets:Frame(options)
 end
 
---- The values that the frame records for each expected propagation.
-local PROPAGATIONS = {
-  PASSES = { clicks = true, motion = true },
-  BLOCKS = { clicks = false, motion = false }
-}
-
---- Asserts that the frame passes its clicks and motion through (`PASSES`) or does not (`BLOCKS`).
+--- Asserts that the frame passes the mouse through (`PASSES`) or does not (`BLOCKS`).
 --- @param frame table
 --- @param expected "PASSES" | "BLOCKS"
 local function assertPropagation(frame, expected)
-  local actual = { clicks = frame._test.propagatesClicks, motion = frame._test.propagatesMotion }
-  assert(Matchers:IsDeepEqual(actual, PROPAGATIONS[expected]))
+  assert((frame._test.mouseEnabled == false) == (expected == "PASSES"))
 end
 
 -- ============================================================================
@@ -64,7 +56,7 @@ do
   assertPropagation(frame, "BLOCKS")
 end
 
--- Test: passes clicks and motion through only while the frame is disabled.
+-- Test: passes the mouse through only while the frame is disabled.
 do
   local frame = newFrame()
 
@@ -151,6 +143,33 @@ do
 
   frame:FireEvent("ENABLED", true)
   assertPropagation(frame, "BLOCKS")
+end
+
+-- ============================================================================
+-- Tests - Hover after the mouse was off
+-- ============================================================================
+
+-- Test: a re-enabled frame is no longer hovered if the mouse has left it.
+do
+  local frame = newFrame({ propagateWhenDisabled = true })
+  frame:FireEvent("HOVERED", true)
+  frame:FireEvent("ENABLED", false)
+
+  frame:FireEvent("ENABLED", true)
+
+  assert(not frame:GetEventValue("HOVERED"))
+end
+
+-- Test: a re-enabled frame stays hovered while the mouse is over it.
+do
+  local frame = newFrame({ propagateWhenDisabled = true })
+  frame._test.mouseOver = true
+  frame:FireEvent("HOVERED", true)
+  frame:FireEvent("ENABLED", false)
+
+  frame:FireEvent("ENABLED", true)
+
+  assert(frame:GetEventValue("HOVERED"))
 end
 
 -- ============================================================================

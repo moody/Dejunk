@@ -1,6 +1,7 @@
 local Addon = select(2, ...) ---@type Addon
 local B = Addon:GetModule("Blizzard")
 local Colors = Addon:GetModule("Colors")
+local EventManager = Addon:GetModule("EventManager")
 local GameTooltip = B.Frames.GameTooltip
 local TooltipUtils = Addon:GetModule("TooltipUtils")
 
@@ -55,20 +56,23 @@ function ComponentFactory:Text(options)
       fontString:SetWordWrap(options.wordWrap ~= false)
       fontString:SetText(text)
 
-      fontString:SetPropagateMouseClicks(true)
-      fontString:SetPropagateMouseMotion(true)
-      if options.truncationTooltip ~= false then
-        fontString:SetScript("OnEnter", function(self)
-          if self:IsTruncated() then
-            GameTooltip:SetOwner(self, "ANCHOR_TOP")
-            TooltipUtils:SetText(GameTooltip, self:GetText())
-            GameTooltip:Show()
-          end
-        end)
-        fontString:SetScript("OnLeave", function(self)
-          if self:IsTruncated() then GameTooltip:Hide() end
-        end)
-      end
+      -- Mouse propagation calls are blocked in combat.
+      EventManager:WhenOutOfCombat(function()
+        fontString:SetPropagateMouseClicks(true)
+        fontString:SetPropagateMouseMotion(true)
+        if options.truncationTooltip ~= false then
+          fontString:SetScript("OnEnter", function(self)
+            if self:IsTruncated() then
+              GameTooltip:SetOwner(self, "ANCHOR_TOP")
+              TooltipUtils:SetText(GameTooltip, self:GetText())
+              GameTooltip:Show()
+            end
+          end)
+          fontString:SetScript("OnLeave", function(self)
+            if self:IsTruncated() then GameTooltip:Hide() end
+          end)
+        end
+      end)
 
       refreshFontString()
 

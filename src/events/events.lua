@@ -45,5 +45,6 @@ E.Wow = {
   MerchantShow = "MERCHANT_SHOW",
   PlayerLevelUp = "PLAYER_LEVEL_UP",
   PlayerLogin = "PLAYER_LOGIN",
+  PlayerRegenEnabled = "PLAYER_REGEN_ENABLED",
   UIErrorMessage = "UI_ERROR_MESSAGE"
 }
